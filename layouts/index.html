@@ -1,9 +1,12 @@
 {{- define "main" }}
 <div class="home-hero">
+  <div class="hero-aura" aria-hidden="true"><span class="orb-indigo"></span><span class="orb-gold"></span></div>
   <h1 class="hero-name">
-    <span class="name-allen">Allen</span>
+    <span class="name-allen"><span class="sr-only">Allen</span><span aria-hidden="true">
+      {{- range $i, $c := split "Allen" "" -}}<span class="ch" style="--i:{{ $i }}">{{ $c }}</span>{{- end -}}
+    </span></span>
     <span class="name-last-wrapper" aria-label="Ghanghas / Dior">
-      <span class="name-last name-ghanghas" aria-hidden="false">Ghanghas</span>
+      <span class="name-last name-ghanghas name-visible" aria-hidden="false">Ghanghas</span>
       <span class="name-last name-dior"     aria-hidden="true">Dior</span>
     </span>
   </h1>
@@ -47,27 +50,52 @@
 
 <script>
 (function () {
+  var heroName = document.querySelector('.hero-name');
   var ghanghas = document.querySelector('.name-ghanghas');
   var dior     = document.querySelector('.name-dior');
+  if (!heroName || !ghanghas || !dior) return;
   var showDior = false;
 
+  /* Outgoing word exits up (fast, accelerating); incoming rises from
+     below (slower, decelerating) with a gold sheen; the divider pulses. */
   function swap() {
-    if (showDior) {
-      dior.classList.remove('name-visible');
-      ghanghas.classList.add('name-visible');
-      ghanghas.setAttribute('aria-hidden', 'false');
-      dior.setAttribute('aria-hidden', 'true');
-    } else {
-      ghanghas.classList.remove('name-visible');
-      dior.classList.add('name-visible');
-      dior.setAttribute('aria-hidden', 'false');
-      ghanghas.setAttribute('aria-hidden', 'true');
-    }
+    var out = showDior ? dior : ghanghas;
+    var inc = showDior ? ghanghas : dior;
+
+    out.classList.remove('name-visible', 'is-sheen');
+    out.classList.add('name-leaving');
+    out.setAttribute('aria-hidden', 'true');
+    setTimeout(function () { out.classList.remove('name-leaving'); }, 500);
+
+    inc.classList.add('name-visible', 'is-sheen');
+    inc.setAttribute('aria-hidden', 'false');
+
+    heroName.classList.remove('is-swapping');
+    void heroName.offsetWidth;            /* restart the pulse animation */
+    heroName.classList.add('is-swapping');
+
     showDior = !showDior;
   }
 
-  ghanghas.classList.add('name-visible');
-  setInterval(swap, 3000);
+  setInterval(swap, 3200);
+
+  /* Ambient aura drifts against the cursor (counter-motion, ~2% of travel) */
+  var aura = document.querySelector('.hero-aura');
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (aura && fine && !calm) {
+    var raf = 0;
+    window.addEventListener('pointermove', function (e) {
+      if (raf) return;
+      raf = requestAnimationFrame(function () {
+        raf = 0;
+        var x = (e.clientX / window.innerWidth  - 0.5) * -40;
+        var y = (e.clientY / window.innerHeight - 0.5) * -28;
+        aura.style.setProperty('--px', x.toFixed(1) + 'px');
+        aura.style.setProperty('--py', y.toFixed(1) + 'px');
+      });
+    }, { passive: true });
+  }
 })();
 </script>
 {{- end }}
