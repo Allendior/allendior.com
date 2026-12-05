@@ -2,3 +2,6 @@ public/
 resources/_gen/
 .hugo_build.lock
 .DS_Store
+static/hero3d/
+hero3d/node_modules/
+!hero3d/public/
