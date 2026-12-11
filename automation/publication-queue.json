@@ -31,12 +31,14 @@
     },
     {
       "id": "kindle-koreader-bridge",
-      "status": "queued",
+      "status": "published",
       "path": "automation/queued/kindle-koreader-bridge.md",
       "project": "Kindle / KOReader private library bridge",
       "source_evidence": [
         "projects/kindle-library/README.md"
-      ]
+      ],
+      "published_at": "2026-12-10T21:25:54-07:00",
+      "published_path": "content/writing/kindle-koreader-bridge.md"
     },
     {
       "id": "apex-private-health-log",
