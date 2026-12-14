@@ -175,7 +175,7 @@ function content(){
  return `<div class="interlude"><span>${caption}</span><i></i><button class="charm" aria-label="${L('Change the illustration','Changer le dessin','चित्र बदलें')}"><svg aria-hidden="true" viewBox="0 0 110 110"><path fill="currentColor" d="M55 3Q57 52 106 55Q57 57 55 107Q52 57 4 55Q52 52 55 3"/></svg><img data-gif="${gif}" width="126" height="126" alt="" referrerpolicy="no-referrer"></button><i></i><span>${work?L('Kelowna, BC','Kelowna, C.-B.','केलोना, बीसी'):projects?L('12 projects','12 projets','12 प्रोजेक्ट'):'Allen Dior'}</span></div>
  <h1>${title}<span>${lang==='hi'?'।':'.'}</span></h1>
  ${work||projects?grid(work):essays()}
- ${work?'':mushrooms()}`
+ ${work?'':'<a class="archive-link" href="'+(projects?'/projects/':'/writing/')+'">'+(projects?L('Project archive','Archives des projets','सभी प्रोजेक्ट'):L('More writing','Autres articles','और लेख'))+' ↗</a>'+mushrooms()}`
 }
 
 function photoDeck(){
@@ -1602,10 +1602,17 @@ function reflectedPortrait(t){
  ln('M525 164L528 186L514 215M494 282Q544 288 553 300L583 349M590 391L646 418','#ffbd79',2.4)
 }
 
-const ready=Promise.all([...files.map(a=>a.decode()),...Array.from(document.fonts,f=>f.load())])
+
+let filmReady=false
+function loadFilm(){
+ const images=files.map(img=>{img.src=img.dataset.src;return img.decode()})
+ return Promise.all([...images,...Array.from(document.fonts).filter(f=>!['Sprint','Pop'].includes(f.family)).map(f=>f.load())]).then(()=>{filmReady=true})
+}
+const ready=Promise.resolve()
 const display=$('#main'),rail=$('#seek'),toggle=$('#toggle'),nav=$('#reelNav'),modal=$('dialog'),film=$('#film')
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
-if(['projects','writing','echo','story','about'].includes(location.hash.slice(1)))film.hidden=true
+const sectionId=()=>location.hash.slice(1)||document.body.dataset.section||'work'
+if(['projects','writing','echo','story','about'].includes(sectionId()))film.hidden=true
 let page='work',style='B',t=0,project=0,running=false,raf=0,origin=0,scrub=false,live=false
 const format=v=>'00:'+String(Math.floor(v)).padStart(2,'0')
 function refresh(){
@@ -1627,7 +1634,7 @@ function paintBtn(){
  toggle.classList.toggle('running',running);toggle.title=running?L('Pause','Pause','रोकें'):L('Play','Lecture','चलाएँ');toggle.setAttribute('aria-label',toggle.title)
  $('#scrollMode').setAttribute('aria-pressed',scrub&&!running)
 }
-function halt(){running=false;cancelAnimationFrame(raf);paintBtn()}
+function halt(){running=false;autoReturn=false;cancelAnimationFrame(raf);paintBtn()}
 function tick(time){
  if(!running)return
  t=Math.max(0,(time-origin)/1000)
@@ -1637,18 +1644,18 @@ function tick(time){
  }
  refresh();if(running)raf=requestAnimationFrame(tick)
 }
-// Keep the sticky track in place while the clock takes over on an upward scroll.
-let lastY=0,upward=false,anchor=0,anchorTime=0
+const desktop=matchMedia('(min-width:881px)')
+let lastY=0,upward=false,anchor=0,anchorTime=0,autoReturn=false
 function progressAt(y){
  const el=$('.wrap')
  const start=Math.max(0,film.offsetTop-parseFloat(getComputedStyle(el).top))
  return clamp((y-start)/(film.offsetHeight-el.offsetHeight))
 }
-function scrolling(on){
+function scrolling(on,offset=0){
  if(on)halt()
  scrub=on;film.classList.toggle('scrub',on);paintBtn()
- if(on&&t>0)scrollTo(0,film.offsetTop-parseFloat(getComputedStyle($('.wrap')).top)+(film.offsetHeight-$('.wrap').offsetHeight)*t/len[page])
- else scrollTo(0,0)
+ if(on&&t>0)scrollTo(0,film.offsetTop-parseFloat(getComputedStyle($('.wrap')).top)+(film.offsetHeight-$('.wrap').offsetHeight)*t/len[page]+offset)
+ else scrollTo(0,offset)
  lastY=scrollY
  upward=false;anchor=0;anchorTime=0
 }
@@ -1674,11 +1681,21 @@ function resumeScroll(){
 }
 $('#scrollMode').onclick=()=>scrub&&running?resumeScroll():scrolling(!scrub)
 window.addEventListener('scroll',()=>{
+ const y=Math.max(0,Math.min(scrollY,document.documentElement.scrollHeight-innerHeight))
  if(!scrub){
+  if(autoReturn){
+   // Only a reversal from the fully visible player resumes scroll control.
+   if(lastY===0&&y>=5){
+    scrolling(true,y)
+    t=progressAt(scrollY)*len.work
+    refresh()
+    return
+   }
+   if(y===0||y>4)lastY=y
+  }
   if(running&&display.getBoundingClientRect().bottom<0)halt()
   return
  }
- const y=Math.max(0,Math.min(scrollY,document.documentElement.scrollHeight-innerHeight))
  if(reduce.matches){
   t=progressAt(y)*len.work;refresh();return
  }
@@ -1688,7 +1705,12 @@ window.addEventListener('scroll',()=>{
  if(delta<0){
   lastY=y
   if(!upward&&!document.hidden&&display.getBoundingClientRect().bottom>0){
-   upward=true
+   if(desktop.matches){
+    // Remove only the pinned distance. The player and the text below stay put.
+    const top=$('.wrap').getBoundingClientRect().top
+    scrolling(false,Math.max(0,film.offsetTop-top))
+    autoReturn=true
+   }else upward=true
    startClock()
   }
   return
@@ -1746,6 +1768,7 @@ function renderSection(){
  $('nav').ariaLabel=L('Sections','Rubriques','अनुभाग')
  $('.logo').ariaLabel=L('Allen Dior home','Accueil Allen Dior','Allen Dior मुख्य पृष्ठ')
  $('#up').textContent=L('Back to top','Haut de page','ऊपर जाएँ')+' ↑'
+ $$('.more-links a').forEach((a,i)=>a.textContent=[L('Now','En ce moment','आजकल'),L('Gallery','Galerie','तस्वीरें'),L('Privacy','Confidentialité','गोपनीयता'),'RSS'][i])
  rail.ariaLabel=L('Scene time','Position de lecture','दृश्य का समय')
  nav.ariaLabel=L('Jump to scene','Choisir une scène','दृश्य चुनें')
  $('#scrollMode').textContent=L('Scroll mode','Défilement','स्क्रॉल मोड')
@@ -1775,7 +1798,12 @@ function renderSection(){
  paintBtn();refresh()
 }
 function route(){
- const id=location.hash.slice(1)
+ const id=sectionId()
+ if(typeof loadFilm==='function'&&!filmReady&&!['projects','writing','echo','story','about'].includes(id)){
+  live=false
+  loadFilm().then(()=>{live=true;route()})
+  return
+ }
  if(modal.open)modal.close()
  halt();scrolling(false)
  page=Object.hasOwn(len,id)?id:['story','echo'].includes(id)?'writing':'work'
@@ -1828,10 +1856,24 @@ pad.innerHTML=`<div class="dial" role="group">
  <path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/><path class="muted" d="m16 10 5 5m0-5-5 5"/></svg></button>`
 nav.after(pad)
 const dial=pad.querySelector('.dial')
-const feedbackButton=pad.querySelector('.dial-feedback')
+let feedbackButton=pad.querySelector('.dial-feedback')
 let feedbackOn=true,clickAudio,clickBuffer,lastClick=-Infinity
 try{feedbackOn=localStorage.getItem('ag_wheel_feedback')!=='off'}catch{}
-feedbackButton.setAttribute('aria-pressed',feedbackOn)
+// WebKit supplies one native haptic when the visitor directly toggles a switch.
+const nativeSwitch='switch' in HTMLInputElement.prototype&&!navigator.vibrate&&navigator.maxTouchPoints>0
+if(nativeSwitch){
+ const control=document.createElement('input')
+ control.type='checkbox'
+ control.setAttribute('switch','')
+ control.className='dial-feedback'
+ control.checked=feedbackOn
+ const speaker=feedbackButton.querySelector('svg')
+ speaker.classList.add('sound-sign')
+ speaker.querySelector('.muted').remove()
+ feedbackButton.before(speaker)
+ feedbackButton.replaceWith(control)
+ feedbackButton=control
+}else feedbackButton.setAttribute('aria-pressed',feedbackOn)
 function prepareClick(){
  if(!feedbackOn)return
  try{
@@ -1872,9 +1914,9 @@ function playClick(){
   source.start()
  }catch{}
 }
-feedbackButton.onclick=()=>{
- feedbackOn=!feedbackOn
- feedbackButton.setAttribute('aria-pressed',feedbackOn)
+feedbackButton[nativeSwitch?'onchange':'onclick']=()=>{
+ feedbackOn=nativeSwitch?feedbackButton.checked:!feedbackOn
+ if(!nativeSwitch)feedbackButton.setAttribute('aria-pressed',feedbackOn)
  try{localStorage.setItem('ag_wheel_feedback',feedbackOn?'on':'off')}catch{}
  if(feedbackOn)wheelClick(prepareClick())
 }
@@ -1904,7 +1946,7 @@ pocket.addEventListener('change',placeDial)
 function labelDial(){
  const done=dial.classList.contains('finished')
  const hint=done?L('Scroll down ↓','Faites défiler ↓','नीचे स्क्रॉल करें ↓'):L('Turn to scrub','Tournez pour avancer ou reculer','घुमाकर दृश्य बदलें')
- feedbackButton.title=feedbackButton.ariaLabel=L('Wheel sound and vibration','Son et vibration de la molette','पहिए की आवाज़ और कंपन')
+ feedbackButton.title=feedbackButton.ariaLabel=nativeSwitch?L('Wheel sound','Son de la molette','पहिए की आवाज़'):L('Wheel sound and vibration','Son et vibration de la molette','पहिए की आवाज़ और कंपन')
  dial.ariaLabel=hint
  $('.dial-hint').textContent=hint
  $('.dial-replay').textContent=L('Replay','Rejouer','फिर से')

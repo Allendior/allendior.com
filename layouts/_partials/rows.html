@@ -1,0 +1,9 @@
+<div class="archive-rows">
+{{ range . }}
+<a class="archive-row" href="{{ .RelPermalink }}" data-cats="{{ delimit (.Params.categories | default slice) "," | lower }}">
+ <small>{{ if .IsPage }}{{ .Date.Format "02 Jan 2006" }}{{ else }}{{ len .Pages }} {{ if eq (len .Pages) 1 }}entry{{ else }}entries{{ end }}{{ end }}</small>
+ <div><strong>{{ .Title }}</strong>{{ with .Params.description }}<p>{{ . }}</p>{{ end }}</div>
+ <span aria-hidden="true">↗</span>
+</a>
+{{ end }}
+</div>

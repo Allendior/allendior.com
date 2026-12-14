@@ -1,0 +1,7 @@
+{{ define "main" }}
+{{ partial "rule.html" (dict "url" "/" "name" "Home" "meta" "Index") }}
+<h1>{{ .Title }}<span>.</span></h1>
+{{ if .Pages }}{{ partial "rows.html" .Pages.ByTitle }}{{ else }}
+<div class="index-links"><a href="/writing/">Writing ↗</a><a href="/projects/">Projects ↗</a></div>
+{{ end }}
+{{ end }}

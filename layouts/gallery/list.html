@@ -1,10 +1,8 @@
 {{- define "main" }}
 <div class="gallery-page">
 
-  <header class="gallery-header">
-    <h1 class="gallery-heading">{{ .Title }}</h1>
-    <p class="gallery-subtitle">{{ with .Description }}{{ . }}{{ else }}Photos from places, moments, and things worth remembering.{{ end }}</p>
-  </header>
+  {{ partial "rule.html" (dict "url" "/#about" "name" "About" "meta" "Photographs") }}
+  <h1>Gallery<span>.</span></h1>
 
   {{- /* Build caption lookup dict from optional data/gallery.yaml */ -}}
   {{- $captions := dict }}

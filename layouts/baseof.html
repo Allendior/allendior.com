@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="{{ .Language.Lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<title>{{ if eq .Kind "404" }}Page not found{{ else }}{{ .Title }}{{ end }} · Allen Dior</title>
+{{ if ne .Kind "404" }}<link rel="canonical" href="{{ .Permalink }}">{{ end }}
+<meta name="author" content="Allen Dior">
+<meta name="description" content="{{ or .Description (.Summary | plainify | truncate 155) site.Params.description }}">
+<link rel="alternate" type="application/rss+xml" title="Allen Dior" href="/index.xml">
+<link rel="stylesheet" href="/work/work.css?v={{ md5 (readFile "static/work/work.css") }}">
+{{ $style := resources.Get "edition-pages.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $style.RelPermalink }}">
+{{ $script := resources.Get "edition-pages.js" | minify | fingerprint }}
+<script defer src="{{ $script.RelPermalink }}"></script>
+</head>
+<body class="edition" data-section="{{ if eq .Section "gallery" }}about{{ else }}{{ .Section }}{{ end }}">
+{{/* Share the portfolio header and footer without loading the film or player. */}}
+{{ $source := readFile "static/work/index.html" }}
+{{ $header := index (findRE "(?s)<header>.*?</header>" $source) 0 }}
+{{ replace $header "href=\"#" "href=\"/#" | safeHTML }}
+<main id="reading">
+ {{ block "main" . }}{{ end }}
+</main>
+{{ index (findRE "(?s)<footer>.*?</footer>" $source) 0 | safeHTML }}
+</body>
+</html>

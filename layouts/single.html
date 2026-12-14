@@ -1,0 +1,20 @@
+{{ define "main" }}
+{{ $label := "Home" }}{{ $path := "/" }}
+{{ if in (slice "projects" "writing") .Section }}{{ $label = .Section | title }}{{ $path = printf "/%s/" .Section }}{{ end }}
+{{ $stamp := "Allen Dior" }}{{ if not .Date.IsZero }}{{ $stamp = .Date.Format "02 Jan 2006" }}{{ end }}
+{{ partial "rule.html" (dict "url" $path "name" $label "meta" $stamp) }}
+<article class="reading-page">
+ <h1>{{ .Title }}<span>.</span></h1>
+ <div class="reading-copy">
+ {{ .Content | replaceRE "(?s)^<h1[^>]*>Privacy</h1>" "" | safeHTML }}
+ {{ with .Params.live }}<a class="destination" href="{{ . }}">Visit {{ $.Title }} ↗</a>{{ end }}
+ </div>
+ {{ with .GetTerms "tags" }}<div class="topic-links">{{ range . }}<a href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a>{{ end }}</div>{{ end }}
+ {{ if in (slice "projects" "writing") .Section }}
+ <div class="adjacent">
+ {{ with .NextInSection }}<a href="{{ .RelPermalink }}"><small>← Newer</small>{{ .Title }}</a>{{ end }}
+ {{ with .PrevInSection }}<a href="{{ .RelPermalink }}"><small>Older →</small>{{ .Title }}</a>{{ end }}
+ </div>
+ {{ end }}
+</article>
+{{ end }}

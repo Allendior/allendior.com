@@ -1,0 +1,10 @@
+{{ define "main" }}
+{{ if eq .Kind "term" }}{{ $pager := .Paginate .Pages 1000 }}{{ end }}
+{{ partial "rule.html" (dict "url" "/" "name" "Home" "meta" "Index") }}
+<h1>{{ .Title }}<span>.</span></h1>
+{{ if .Pages }}
+ {{ if eq .Kind "taxonomy" }}{{ partial "rows.html" .Pages.ByTitle }}{{ else }}{{ partial "rows.html" .Pages.ByDate.Reverse }}{{ end }}
+{{ else }}
+ <div class="index-links"><a href="/writing/">Writing ↗</a><a href="/projects/">Projects ↗</a></div>
+{{ end }}
+{{ end }}

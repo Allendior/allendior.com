@@ -3,18 +3,17 @@ title: "Beaver Computing"
 date: 2026-04-01
 draft: false
 tags: ["education", "canada", "cs"]
-description: "Contributed to Beaver Computing, a Canadian computer science education initiative bringing computational thinking to students across Canada."
-live: "https://beaver-computing.ca"
+description: "Mac and PC repairs, one-on-one computer lessons and the software I use at my repair bench in Kelowna."
 ---
 
-## The Organization
+I run Beaver Computing in Kelowna, BC. I repair Macs and PCs and teach older adults how to use them.
 
-Beaver Computing is a Canadian non-profit that runs the Bebras computational thinking challenge — an international CS education program adapted for Canadian students. It reaches thousands of students annually across the country.
+## At the repair bench
 
-## Contribution
+I built the repair website and a tool to keep track of parts and jobs while a computer is on my bench.
 
-I contributed to the Beaver Computing initiative, supporting their work in making computer science education more accessible and engaging for students at the K–12 level.
+## Teaching one task at a time
 
-## Why It Matters
+When a computer runs low on storage, we look at what’s taking up space together. I show the owner how to recognise an old installer in Downloads, check what they still need and decide what to remove.
 
-Most students don't encounter real computer science thinking before university, if ever. Bebras-style challenges change that by making computational reasoning feel like puzzle-solving rather than programming. It's one of the more effective on-ramps I've seen.
+My goal is for them to feel comfortable doing it on their own the next day.
