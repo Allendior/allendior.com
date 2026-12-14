@@ -1,32 +1,26 @@
 ---
-title: "A Small Kindle Library Bridge, Built Around Ownership"
+title: "Kindle to Obsidian Sync"
 date: "2026-12-10"
 categories: ["Builds"]
-tags: ["python", "self-hosting", "ebooks", "local-first"]
-description: "A private, local pipeline for taking owned ebooks from a Mac into KOReader without treating a library as a platform subscription."
+tags: ["python", "ebooks", "local-first", "obsidian"]
+description: "Say yes to taking notes. Give yourself something worth rereading later."
 draft: false
 ---
 
-Reading on an e-ink device should not require giving up control of a personal library.
+Say yes to taking notes. Give yourself something worth rereading later.
 
-I built a small bridge for my own owned ebooks: a file enters through a narrow intake script, gets organized in Calibre, and becomes available to KOReader through a private OPDS catalog.
+I can highlight a sentence in five seconds. A month later, I’ll recognise the line and have no idea why I saved it. So I try to leave a few words for myself while the thought is still fresh.
 
-The point is not to build a replacement bookstore. It is to make the books I already own easy to use on the device I actually read from.
+## A note for the second read
 
-## The unglamorous parts are the product
+Sometimes it’s a question. Sometimes it’s a reminder to try something at work. Even “I disagree with this” gives me a reason to go back and see whether I still do.
 
-The intake script accepts a limited set of ebook formats and rejects missing files and symlinks. It also uses a SHA-256 digest to detect duplicates, so rerunning the same book does not create a second copy in the catalog.
+I wanted those thoughts to turn up in Obsidian, where I do my writing. That’s why I built a small tool to bring my Kindle highlights and notes across.
 
-Those choices are not exciting, but they are the difference between a one-off script and a tool I can use without wondering what it did last time.
+## One note per book
 
-## A private delivery path
+I read in KOReader on my Kindle. The tool reads the annotations over USB or local Wi-Fi and collects them in one Markdown note per book on my Mac. The sync runs one way, from the Kindle to Obsidian.
 
-Calibre provides the library and OPDS catalog. KOReader can browse it from the device over a private network. Authentication exists, but it is not a public service and it is not exposed to the open internet.
+The part I cared about most was what happens on the second sync. If I’ve added a thought in Obsidian, I want it to stay there. The importer updates the highlights in their own section and leaves the rest of the page alone.
 
-That boundary matters. A library is personal infrastructure. It should work without an account system, recommendations, ads, or a company deciding which reading device gets to participate.
-
-## What this project taught me
-
-I keep coming back to the same question: can small software respect a person’s ownership without becoming fragile?
-
-The answer is usually not a huge platform. It is a clear pipeline, a tight set of supported inputs, a reversible setup, and tests for the failure modes people hit in ordinary use.
+That leaves room for two versions of me on the same page. One has just put the book down. The other has had time to think about it.

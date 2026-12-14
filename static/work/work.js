@@ -112,7 +112,7 @@ function essays(){
  L('The phone said “unreachable”','Le téléphone disait « inaccessible »','फ़ोन कनेक्ट नहीं हुआ'),
  L('The app installed over USB, but I couldn’t get a reply. I tested the gateway directly on the Mac. Once that worked, I could check the phone connection separately. Then the first reply appeared on that little screen.','L’application était installée par USB, mais rien ne revenait. J’ai testé la passerelle sur le Mac, puis la connexion du téléphone séparément. Enfin, la première réponse est apparue sur ce petit écran.','USB से ऐप इंस्टॉल हो गया, पर जवाब नहीं आया। मैंने पहले Mac पर गेटवे जाँचा, फिर अलग से फ़ोन का कनेक्शन। आख़िर उस छोटी स्क्रीन पर पहला जवाब दिखा।')
  ],'<a href="https://github.com/Allendior/doraemon-terminal">'+L('Client source','Code du client','ऐप का कोड')+' ↗</a>')+
- `<a class="entry" href="https://allendior.com/writing/kindle-koreader-bridge/">${L('From Calibre to KOReader','De Calibre à KOReader','Calibre से KOReader तक')} <span>↗</span></a><a class="entry" href="https://allendior.com/writing/">${L('All writing','Tous les textes','सभी लेख')} <span>↗</span></a></div>`
+ `<a class="entry" href="https://allendior.com/writing/kindle-koreader-bridge/">${L('Kindle to Obsidian Sync','Synchronisation de Kindle vers Obsidian','Kindle से Obsidian में सिंक')} <span>↗</span></a><a class="entry" href="https://allendior.com/writing/">${L('All writing','Tous les textes','सभी लेख')} <span>↗</span></a></div>`
 }
 function album(){
  return [
