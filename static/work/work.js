@@ -116,6 +116,7 @@ function essays(){
 }
 function album(){
  return [
+ ['vinyl-best-of-mozart',L('Mozart on vinyl','Mozart sur vinyle','विनाइल पर मोज़ार्ट')],
  ['golden-hour-lakeside',L('Golden hour','L’heure dorée','सुनहरी शाम')],
  ['retro-desk-corner',L('The desk','Le bureau','मेरी मेज़')],
  ['hongkong-construction-site',L('Hong Kong','Hong Kong','हॉन्ग कॉन्ग')],
@@ -126,7 +127,6 @@ function album(){
  ['macbook-repair-desk',L('On the bench','À l’atelier','मरम्मत की मेज़')],
  ['countryside-orchard-field',L('The orchard','Le verger','बाग़')],
  ['lions-gate-bridge',L('Lions Gate Bridge','Pont Lions Gate','लायंस गेट पुल')],
- ['vinyl-best-of-mozart',L('Mozart on vinyl','Mozart sur vinyle','विनाइल पर मोज़ार्ट')],
  ['clifton-rd-lake-view',L('Clifton Road','Route Clifton','क्लिफ़्टन रोड')],
  ['humanoid-robot-road',L('A robot on the road','Un robot sur la route','सड़क पर रोबोट')],
  ['dramatic-sky-parkinson-rec',L('Over Parkinson','Ciel de Parkinson','पार्किन्सन का आसमान')],
