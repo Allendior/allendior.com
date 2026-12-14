@@ -7,6 +7,7 @@
 <title>{{ if eq .Kind "404" }}Page not found{{ else }}{{ .Title }}{{ end }} · Allen Dior</title>
 {{ if ne .Kind "404" }}<link rel="canonical" href="{{ .Permalink }}">{{ end }}
 <meta name="author" content="Allen Dior">
+{{ partial "share.html" . }}
 <meta name="description" content="{{ or .Description (.Summary | plainify | truncate 155) site.Params.description }}">
 
 <link rel="stylesheet" href="/work/work.css?v={{ md5 (readFile "static/work/work.css") }}">

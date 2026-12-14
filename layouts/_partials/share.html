@@ -1,0 +1,25 @@
+{{- /* Use the same artwork and icons as the independently served /work/ page. */ -}}
+{{- $head := index (findRE "(?s)<!-- share -->.*?<!-- /share -->" (readFile "static/work/index.html")) 0 -}}
+{{- $head = replace $head "https://allendior.com/work/" .Permalink -}}
+{{- $title := "Allen Dior · Through my eyes" -}}
+{{- $description := "" -}}
+{{- if .IsHome -}}
+  {{- if eq .Language.Lang "fr" -}}
+    {{- $title = "Allen Dior · À travers mes yeux" -}}
+    {{- $description = "Ingénieur logiciel et matériel à Kelowna, en Colombie-Britannique. Découvrez mon parcours, mes projets et mes textes." -}}
+  {{- else if eq .Language.Lang "hi" -}}
+    {{- $title = "Allen Dior · मेरी नज़र से" -}}
+    {{- $description = "मैं केलोना, बीसी में सॉफ़्टवेयर और हार्डवेयर इंजीनियर हूँ। मेरा काम, मेरे प्रोजेक्ट और मेरे लेख देखें।" -}}
+  {{- end -}}
+{{- else -}}
+  {{- $title = printf "%s · Allen Dior" .Title -}}
+  {{- $description = or .Description (.Summary | plainify | htmlUnescape | replaceRE `\s+` " " | truncate 155) -}}
+  {{- if and .IsPage (eq .Section "writing") -}}
+    {{- $head = replace $head `content="website"` `content="article"` -}}
+  {{- end -}}
+{{- end -}}
+{{- $head = replace $head "Allen Dior · Through my eyes" ($title | htmlEscape) -}}
+{{- with $description -}}
+  {{- $head = replace $head "I’m a software and hardware engineer in Kelowna, BC. Explore my work, projects and writing." (. | htmlEscape) -}}
+{{- end -}}
+{{- $head | safeHTML -}}
