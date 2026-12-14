@@ -1609,7 +1609,27 @@ function loadFilm(){
  return Promise.all([...images,...Array.from(document.fonts).filter(f=>!['Sprint','Pop'].includes(f.family)).map(f=>f.load())]).then(()=>{filmReady=true})
 }
 const ready=Promise.resolve()
-const display=$('#main'),rail=$('#seek'),toggle=$('#toggle'),nav=$('#reelNav'),modal=$('dialog'),film=$('#film')
+const display=$('#main'),rail=$('#seek'),nav=$('#reelNav'),modal=$('dialog'),film=$('#film')
+// WebKit provides tactile feedback for direct changes to a switch. Keep the
+// playback and scroll switches tied to the same state as the other controls.
+const switchSupport='switch' in HTMLInputElement.prototype&&!navigator.vibrate
+function playerControl(id){
+ const button=$(id)
+ if(!switchSupport)return button
+ const label=document.createElement('label'),input=document.createElement('input')
+ label.id=button.id
+ label.className='player-switch'
+ input.type='checkbox'
+ input.setAttribute('switch','')
+ input.onkeydown=e=>{if(e.key==='Enter'&&!e.repeat){e.preventDefault();input.click()}}
+ label.append(input,...button.childNodes)
+ button.replaceWith(label)
+ return label
+}
+const toggle=playerControl('#toggle'),mode=playerControl('#scrollMode')
+const playSwitch=toggle.querySelector('input'),modeSwitch=mode.querySelector('input')
+const modeText=modeSwitch?document.createElement('span'):mode
+if(modeSwitch)mode.replaceChildren(modeSwitch,modeText)
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const sectionId=()=>location.hash.slice(1)||document.body.dataset.section||'work'
 if(['projects','writing','echo','story','about'].includes(sectionId()))film.hidden=true
@@ -1631,8 +1651,15 @@ function speak(now){
  return page==='work'&&t>=18.95&&t<21.47?'A forward camera, a surface map, sensor traces and two views of the pickup show the same simulated rough patch.':page==='work'&&t>5&&t<8.3?'The camera crosses a spiral of blue and violet light, then pulls out of the BlackBerry screen.':page==='work'&&t>=35.52&&t<45.55?'Allen shows two customers how to review Downloads and clear an unwanted installer. Available space increases from 2 GB to 20 GB.':page==='work'&&t>=45.55&&t<49?'The 20 GB free result pulls back onto a BlackBerry. Allen taps the key and sees his reflection before the camera returns to his eyes.':page==='work'&&(t<5.74||t>=49)?'Allen looks down as blue and pink echoes of his eyes give way to a lake in his pupil':(chapters()[now]||'Allen Dior at sunset')
 }
 function paintBtn(){
- toggle.classList.toggle('running',running);toggle.title=running?L('Pause','Pause','रोकें'):L('Play','Lecture','चलाएँ');toggle.setAttribute('aria-label',toggle.title)
- $('#scrollMode').setAttribute('aria-pressed',scrub&&!running)
+ toggle.classList.toggle('running',running);toggle.title=running?L('Pause','Pause','रोकें'):L('Play','Lecture','चलाएँ')
+ if(playSwitch){
+  playSwitch.ariaLabel=L('Playback','Lecture','प्लेबैक')
+  if(playSwitch.checked!==running)playSwitch.checked=running
+  if(modeSwitch.checked!==(scrub&&!running))modeSwitch.checked=scrub&&!running
+ }else{
+  toggle.setAttribute('aria-label',toggle.title)
+  mode.setAttribute('aria-pressed',scrub&&!running)
+ }
 }
 function halt(){running=false;autoReturn=false;cancelAnimationFrame(raf);paintBtn()}
 function tick(time){
@@ -1668,7 +1695,7 @@ function startClock(){
  if(t>=len[page]-.01)t=0
  cancelAnimationFrame(raf);running=true;origin=performance.now()-t*1000;paintBtn();raf=requestAnimationFrame(tick)
 }
-toggle.onclick=()=>running?halt():run()
+toggle[playSwitch?'onchange':'onclick']=()=>running?halt():run()
 function seekTo(v){
  halt()
  if(scrub)scrolling(false)
@@ -1679,7 +1706,7 @@ function resumeScroll(){
  halt()
  anchor=progressAt(lastY);anchorTime=t;upward=false
 }
-$('#scrollMode').onclick=()=>scrub&&running?resumeScroll():scrolling(!scrub)
+mode[modeSwitch?'onchange':'onclick']=()=>scrub&&running?resumeScroll():scrolling(!scrub)
 window.addEventListener('scroll',()=>{
  const y=Math.max(0,Math.min(scrollY,document.documentElement.scrollHeight-innerHeight))
  if(!scrub){
@@ -1771,8 +1798,8 @@ function renderSection(){
  $$('.more-links a').forEach((a,i)=>a.textContent=[L('Now','En ce moment','आजकल'),L('Gallery','Galerie','तस्वीरें'),L('Privacy','Confidentialité','गोपनीयता')][i])
  rail.ariaLabel=L('Scene time','Position de lecture','दृश्य का समय')
  nav.ariaLabel=L('Jump to scene','Choisir une scène','दृश्य चुनें')
- $('#scrollMode').textContent=L('Scroll mode','Défilement','स्क्रॉल मोड')
- $('#scrollMode').title=L('Scroll to control the film','Faire défiler pour avancer dans le film','फ़िल्म चलाने के लिए स्क्रॉल करें')
+ modeText.textContent=L('Scroll mode','Défilement','स्क्रॉल मोड')
+ mode.title=modeSwitch&&!navigator.maxTouchPoints?L('Click or drag left to turn off, right to turn on','Cliquez ou glissez à gauche pour désactiver, à droite pour activer','क्लिक करें या बंद करने के लिए बाएँ और चालू करने के लिए दाएँ खींचें'):L('Scroll to control the film','Faire défiler pour avancer dans le film','फ़िल्म चलाने के लिए स्क्रॉल करें')
  $('#prev').ariaLabel=L('Previous','Précédente','पिछली')
  $('#next').ariaLabel=L('Next','Suivante','अगली')
  $('#close').ariaLabel=L('Close','Fermer','बंद करें')
@@ -1836,7 +1863,7 @@ window.addEventListener('keydown',e=>{
   return
  }
  if(e.key==='Escape')halt()
- if(page==='work'&&(e.target===document.body&&e.code==='Space'||e.target===display&&[' ','Enter'].includes(e.key))){e.preventDefault();toggle.click()}
+ if(page==='work'&&(e.target===document.body&&e.code==='Space'||e.target===display&&[' ','Enter'].includes(e.key))){e.preventDefault();(playSwitch||toggle).click()}
 })
 ready.then(()=>{live=true;route()})
 
@@ -1860,7 +1887,7 @@ let feedbackButton=pad.querySelector('.dial-feedback')
 let feedbackOn=true,clickAudio,clickBuffer,lastClick=-Infinity
 try{feedbackOn=localStorage.getItem('ag_wheel_feedback')!=='off'}catch{}
 // WebKit supplies one native haptic when the visitor directly toggles a switch.
-const nativeSwitch='switch' in HTMLInputElement.prototype&&!navigator.vibrate&&navigator.maxTouchPoints>0
+const nativeSwitch=switchSupport&&navigator.maxTouchPoints>0
 if(nativeSwitch){
  const control=document.createElement('input')
  control.type='checkbox'
@@ -1918,10 +1945,18 @@ feedbackButton[nativeSwitch?'onchange':'onclick']=()=>{
  feedbackOn=nativeSwitch?feedbackButton.checked:!feedbackOn
  if(!nativeSwitch)feedbackButton.setAttribute('aria-pressed',feedbackOn)
  try{localStorage.setItem('ag_wheel_feedback',feedbackOn?'on':'off')}catch{}
+ syncSwitches()
  if(feedbackOn)wheelClick(prepareClick())
 }
+function syncSwitches(){
+ if(!playSwitch)return
+ // A WebKit switch can consume a swipe. Release the wheel centre at the end.
+ playSwitch.toggleAttribute('switch',feedbackOn&&!dial.classList.contains('finished'))
+ modeSwitch.toggleAttribute('switch',feedbackOn)
+}
+syncSwitches()
 dial.addEventListener('click',e=>{
- if(e.target.closest('button'))wheelClick(prepareClick())
+ if(e.target.closest('button,input'))wheelClick(prepareClick())
 })
 let turn=null
 function updateDial(){
@@ -1929,6 +1964,7 @@ function updateDial(){
  const done=t>=len.work&&!running
  if(done!==dial.classList.contains('finished')){
   dial.classList.toggle('finished',done)
+  syncSwitches()
   labelDial()
  }
 }

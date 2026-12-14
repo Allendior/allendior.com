@@ -320,6 +320,11 @@ footer{gap:18px;flex-wrap:wrap}
 .photo[data-place="0"] span{transition:opacity .2s .15s}
 @media(prefers-reduced-motion:reduce){.photo[data-place="0"] span{transition:none}}
 .dial-pad{display:none}
+.player-switch{position:relative;display:grid;place-items:center;cursor:pointer;user-select:none;-webkit-user-select:none}
+.player-switch input{position:absolute;inset:0;width:100%;height:100%;appearance:none;border:0;border-radius:inherit;cursor:pointer}
+.player-switch span{pointer-events:none}
+#scrollMode.player-switch:hover{color:var(--blue)}
+#scrollMode.player-switch:has(:checked) span{text-decoration:underline solid var(--blue) 2px;text-underline-offset:4px}
 @media(max-width:600px) and (min-height:540px) and (max-aspect-ratio:3/4){
  body:has(#film:not([hidden])){--head:clamp(82px,14svh,105px);--space:calc(100svh - var(--head) - 51.75vw - 90px)}
  body:has(#film:not([hidden])) header{
@@ -358,7 +363,7 @@ footer{gap:18px;flex-wrap:wrap}
   background:conic-gradient(var(--blue) var(--played,0%),#24211e1c 0);
   mask:radial-gradient(closest-side,transparent calc(100% - 2px),black calc(100% - 1.5px))
  }
- .dial button{
+ .dial button,.dial .player-switch{
   position:absolute;display:grid;place-items:center;border-radius:50%;
   width:28%;height:28%;min-height:42px;min-width:42px;transform:translate(-50%,-50%);
   color:#42434a;font:840 clamp(10px,3.2vw,14px) Body;letter-spacing:.08em;text-transform:uppercase
