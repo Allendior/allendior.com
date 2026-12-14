@@ -10,7 +10,7 @@
     {{/* ── Desktop menu ── */}}
     {{- $currentPage := . }}
     <ul class="site-menu" id="site-menu" aria-label="Navigation links">
-      <li><a href="{{ "work/" | absURL }}" class="site-menu-link" data-i18n="work">Work</a></li>
+      <li><a href="{{ "" | absURL }}#work" class="site-menu-link" data-i18n="work">Work</a></li>
       {{- range site.Menus.main }}
       {{- $itemURL := (cond (strings.HasSuffix .URL "/") .URL (printf "%s/" .URL)) | absLangURL }}
       {{- $pageURL := $currentPage.Permalink | absLangURL }}
@@ -99,7 +99,7 @@
 
   {{/* ── Mobile nav drawer ── */}}
   <nav class="mobile-nav" id="mobile-nav" hidden aria-label="Mobile navigation">
-    <a href="{{ "work/" | absURL }}" class="mobile-nav-link" data-i18n="work">Work</a>
+    <a href="{{ "" | absURL }}#work" class="mobile-nav-link" data-i18n="work">Work</a>
     {{- range site.Menus.main }}
     {{- $itemURL := (cond (strings.HasSuffix .URL "/") .URL (printf "%s/" .URL)) | absLangURL }}
     {{- $pageURL := $currentPage.Permalink | absLangURL }}

@@ -1,6 +1,9 @@
 const galleryFiles={"about-cover-2026-05-12":"photos/about-cover-2026-05-12.webp","avatar":"photos/avatar.webp","bald-eagle-branch":"photos/bald-eagle-branch.webp","clifton-rd-lake-view":"photos/clifton-rd-lake-view.webp","countryside-orchard-field":"photos/countryside-orchard-field.webp","curbside-neon-night":"photos/curbside-neon-night.webp","dramatic-sky-parkinson-rec":"photos/dramatic-sky-parkinson-rec.webp","golden-hour-lakeside":"photos/golden-hour-lakeside.webp","hands":"photos/hands.webp","hillside-view-over-water":"photos/hillside-view-over-water.webp","hongkong-construction-site":"photos/hongkong-construction-site.webp","humanoid-robot-road":"photos/humanoid-robot-road.webp","lake-hill-crescent-moon":"photos/lake-hill-crescent-moon.webp","lions-gate-bridge":"photos/lions-gate-bridge.webp","macbook-repair-desk":"photos/macbook-repair-desk.webp","mountain-lake-figure":"photos/mountain-lake-figure.webp","okanagan-college-graduation":"photos/okanagan-college-graduation.webp","retro-desk-corner":"photos/retro-desk-corner.webp","vinyl-best-of-mozart":"photos/vinyl-best-of-mozart.webp","vinyl-demis-roussos":"photos/vinyl-demis-roussos.webp","waterfront-cruise-ship":"photos/waterfront-cruise-ship.webp"};
+// Resolve gallery photos beside this script on both the homepage and /work/.
+for(const key of Object.keys(galleryFiles))galleryFiles[key]=new URL(galleryFiles[key],document.currentScript.src).href
 const allowed=['en','fr','hi']
 let lang=new URLSearchParams(location.search).get('lang')
+if(!allowed.includes(lang)&&document.documentElement.lang!=='en')lang=document.documentElement.lang
 if(!allowed.includes(lang)){
  try{lang=localStorage.getItem('ag_lang')}catch{}
  if(!allowed.includes(lang))lang=allowed.includes(navigator.language.slice(0,2))?navigator.language.slice(0,2):'en'

@@ -20,7 +20,7 @@ nav a[aria-current]{text-decoration:underline .15em var(--blue);text-underline-o
 #switch button{width:33px;aspect-ratio:1;border:1px solid #15183144;border-radius:50%;font-weight:800}
 #switch button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}
 .wrap{width:min(100%,max(800px,calc((100svh - 218px)*1.77778)));margin:auto}
-#stage{background:#f8e9d4;aspect-ratio:16/9;overflow:hidden;position:relative}
+#stage{background:#f8e9d4 url("assets/hero.webp") center/100% 100% no-repeat;aspect-ratio:16/9;overflow:hidden;position:relative}
 canvas{width:100%;display:block}
 .rail{gap:18px;min-height:64px;font-size:14px;font-weight:800}
 #toggle{width:37px;aspect-ratio:1;border-radius:100%;background:var(--ink);color:white;display:grid;place-items:center}

@@ -1,0 +1,8 @@
+{{- /* Serve the same portfolio at the domain root and keep /work/ links valid. */ -}}
+{{- $page := readFile "static/work/index.html" -}}
+{{- $page = replace $page `lang="en"` (printf `lang="%s"` .Language.Lang) -}}
+{{- $page = replace $page `"assets/` `"/work/assets/` -}}
+{{- $page = replace $page `"work.css"` (printf `"/work/work.css?v=%s"` (md5 (readFile "static/work/work.css"))) -}}
+{{- $page = replace $page `"work.js"` (printf `"/work/work.js?v=%s"` (md5 (readFile "static/work/work.js"))) -}}
+{{- $head := printf `<link rel="canonical" href="%s"><link rel="alternate" type="application/rss+xml" title="Allen Dior" href="/index.xml"><meta name="author" content="Allen Dior"></head>` .Permalink -}}
+{{- replace $page "</head>" $head | safeHTML -}}
