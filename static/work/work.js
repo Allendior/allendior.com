@@ -1624,7 +1624,7 @@ function speak(now){
 }
 function paintBtn(){
  toggle.classList.toggle('running',running);toggle.title=running?L('Pause','Pause','रोकें'):L('Play','Lecture','चलाएँ');toggle.setAttribute('aria-label',toggle.title)
- $('#scrollMode').setAttribute('aria-pressed',scrub)
+ $('#scrollMode').setAttribute('aria-pressed',scrub&&!running)
 }
 function halt(){running=false;cancelAnimationFrame(raf);paintBtn()}
 function tick(time){
@@ -1636,15 +1636,27 @@ function tick(time){
  }
  refresh();if(running)raf=requestAnimationFrame(tick)
 }
+// Keep the sticky track in place while the clock takes over on an upward scroll.
+let lastY=0,upward=false,anchor=0,anchorTime=0
+function progressAt(y){
+ const el=$('.wrap')
+ const start=Math.max(0,film.offsetTop-parseFloat(getComputedStyle(el).top))
+ return clamp((y-start)/(film.offsetHeight-el.offsetHeight))
+}
 function scrolling(on){
  if(on)halt()
  scrub=on;film.classList.toggle('scrub',on);paintBtn()
  if(on&&t>0)scrollTo(0,film.offsetTop-parseFloat(getComputedStyle($('.wrap')).top)+(film.offsetHeight-$('.wrap').offsetHeight)*t/len[page])
  else scrollTo(0,0)
+ lastY=scrollY
+ upward=false;anchor=0;anchorTime=0
 }
 function run(){
  if(page!=="work")return
  if(scrub)scrolling(false)
+ startClock()
+}
+function startClock(){
  if(t>=len[page]-.01)t=0
  cancelAnimationFrame(raf);running=true;origin=performance.now()-t*1000;paintBtn();raf=requestAnimationFrame(tick)
 }
@@ -1655,13 +1667,42 @@ function seekTo(v){
  t=v;refresh()
 }
 rail.oninput=()=>seekTo(+rail.value)
-$('#scrollMode').onclick=()=>scrolling(!scrub)
+function resumeScroll(){
+ halt()
+ anchor=progressAt(lastY);anchorTime=t;upward=false
+}
+$('#scrollMode').onclick=()=>scrub&&running?resumeScroll():scrolling(!scrub)
 window.addEventListener('scroll',()=>{
- if(scrub){
-  const el=$('.wrap')
-  t=scrollY===0?0:clamp((scrollY-film.offsetTop+parseFloat(getComputedStyle(el).top))/(film.offsetHeight-el.offsetHeight))*len[page]
-  refresh()
- }else if(display.getBoundingClientRect().bottom<0&&running)halt()
+ if(!scrub){
+  if(running&&display.getBoundingClientRect().bottom<0)halt()
+  return
+ }
+ const y=Math.max(0,Math.min(scrollY,document.documentElement.scrollHeight-innerHeight))
+ if(reduce.matches){
+  t=progressAt(y)*len.work;refresh();return
+ }
+ const delta=y-lastY
+ // Ignore small reversals from trackpad inertia and elastic overscroll.
+ if(!delta||((delta<0)!==upward&&Math.abs(delta)<5&&y!==0))return
+ if(delta<0){
+  lastY=y
+  if(!upward&&!document.hidden&&display.getBoundingClientRect().bottom>0){
+   upward=true
+   startClock()
+  }
+  return
+ }
+ if(upward)resumeScroll()
+ lastY=y
+ // Continue from the displayed frame, without jumping back to the old scroll time.
+ const progress=progressAt(y)
+ if(progress<=anchor)return
+ // Match the remaining film to the track unless that would crawl or race.
+ const rate=(len.work-anchorTime)/(1-anchor)
+ const pace=rate<len.work/2||rate>len.work?len.work:rate
+ const next=anchorTime+(progress-anchor)*pace
+ t=next>len.work?next-len.work:next
+ refresh()
 },{passive:true})
 function aim(x,y){
  if(reduce.matches||page!=='work')return
