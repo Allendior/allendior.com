@@ -4,7 +4,7 @@ date: "2026-09-21"
 categories: ["Builds"]
 tags: ["android", "privacy", "offline-first", "kotlin"]
 description: "A local-first Android app for place memories, designed around portable data rather than a social map feed."
-draft: false
+draft: true
 ---
 
 Most map products want to become a feed: places to rate, photos to share, people to follow, recommendations to react to.

@@ -4,7 +4,7 @@ date: 2026-05-11
 categories: ["Builds"]
 tags: ["ai", "automation", "openclaw", "dior"]
 description: "I finished setting up Dior, an AI-powered second brain running on OpenClaw and living on my Mac Mini."
-draft: false
+draft: true
 ---
 
 I just finished setting up **Dior**, my AI-powered second brain running on OpenClaw. It lives on my Mac Mini and helps me stay on track with my goals.

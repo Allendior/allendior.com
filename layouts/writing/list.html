@@ -3,8 +3,28 @@
 <h1>All essays<span>.</span></h1>
 <div class="filters" role="group" aria-label="Filter by category">
 <button data-cat="all" aria-pressed="true">All</button>
+<button data-cat="voice" aria-pressed="false">Voice</button>
+<button data-cat="hardware" aria-pressed="false">Hardware</button>
 {{ range .Site.Taxonomies.categories }}<button data-cat="{{ lower .Page.Title }}" aria-pressed="false">{{ .Page.Title }}</button>{{ end }}
 </div>
-{{ partial "rows.html" .Pages.ByDate.Reverse }}
+<div class="archive-rows">
+<a class="archive-row" href="/#echo" data-cats="voice">
+ <small>01 / Voice</small>
+ <div><strong>How I reverse engineered the Alexa experience on my Echo Show</strong><p>How a command nobody spoke changed the way my home assistant listens.</p></div>
+ <span aria-hidden="true">↗</span>
+</a>
+<a class="archive-row" href="/#story" data-cats="hardware">
+ <small>02 / Hardware</small>
+ <div><strong>How I got a reply on a BlackBerry</strong><p>A Java client on my Bold 9900, a Mac mini and the first message that made it back.</p></div>
+ <span aria-hidden="true">↗</span>
+</a>
+{{ with site.GetPage "/writing/kindle-koreader-bridge" }}
+<a class="archive-row" href="{{ .RelPermalink }}" data-cats="builds">
+ <small>03 / Builds</small>
+ <div><strong>From Calibre to KOReader</strong><p>{{ .Description }}</p></div>
+ <span aria-hidden="true">↗</span>
+</a>
+{{ end }}
+</div>
 {{ partial "email_updates.html" . }}
 {{ end }}

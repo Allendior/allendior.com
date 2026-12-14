@@ -4,6 +4,7 @@ date: 2026-05-01
 categories: ["Tech"]
 tags: ["ai", "agents", "building"]
 description: "Most AI tools help you think faster. Agents help you act. That distinction matters more than I expected."
+draft: true
 ---
 
 Most AI tools are about thinking faster. You describe a problem, get a response, revise, repeat. The loop is still you doing the work — just with a smarter clipboard.

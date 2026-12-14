@@ -4,7 +4,7 @@ date: 2026-09-07
 categories: ["Builds"]
 tags: ["android", "automation", "agents", "security"]
 description: "Argo is my attempt to make Android automation explicit and bounded: signed, typed jobs instead of an agent with unlimited authority."
-draft: false
+draft: true
 ---
 
 The tempting version of an Android agent is simple: give it access to a phone, let a model inspect the screen, and ask it to do things.

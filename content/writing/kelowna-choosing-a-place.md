@@ -4,6 +4,7 @@ date: 2026-04-15
 categories: ["Kelowna", "Life"]
 tags: ["kelowna", "immigration", "home"]
 description: "There's a difference between living somewhere and choosing it. I chose Kelowna."
+draft: true
 ---
 
 I've been in Kelowna for a while now. Long enough that people have stopped asking how long I've been here, which I take as a sign that I've stopped seeming like I'm passing through.

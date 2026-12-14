@@ -4,6 +4,7 @@ date: 2026-03-20
 categories: ["Builds"]
 tags: ["building", "writing", "internet"]
 description: "Building in public has become a content format. I want the practice without the performance."
+draft: true
 ---
 
 Building in public has become a thing. There's a whole genre of it — daily updates, follower counts, revenue milestones posted like scoreboards, the journey from zero to whatever.
