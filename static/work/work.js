@@ -1612,6 +1612,7 @@ function refresh(){
  if(!live||page!=="work")return
  draw(display,page,t,style,project)
  rail.max=len[page];rail.value=t;rail.style.setProperty('--pos',t/len[page]*100+'%')
+ if(pocket.matches)dial.style.setProperty('--played',t/len.work*100+'%')
  $('#timer').textContent=format(t)+' / '+format(len[page])
  const now=chapter(t)
  // The Ford, scan and repair are part of the same BackRoadIntel sequence.
@@ -1733,6 +1734,7 @@ modal.onclick=e=>{if(e.target===modal)modal.close()}
 function renderSection(){
  dispose()
  document.documentElement.lang=lang
+ labelDial()
  const sections=menu()
  $$('nav a').forEach((el,i)=>{
   el.textContent=sections[i]
@@ -1810,6 +1812,86 @@ window.addEventListener('keydown',e=>{
 })
 ready.then(()=>{live=true;route()})
 
+
+// The original play button moves into the wheel only on portrait phones.
+const pocket=matchMedia('(max-width:600px) and (min-height:540px) and (max-aspect-ratio:3/4)')
+const pad=document.createElement('div')
+pad.className='dial-pad'
+pad.innerHTML=`<div class="dial" role="group">
+ <div class="dial-track" aria-hidden="true"></div>
+ <button class="dial-replay"></button>
+ <button class="dial-prev"><svg aria-hidden="true" viewBox="0 0 26 20"><path d="M1 2h2v16H1zM3 10 14 2v16zm11 0 11-8v16z"/></svg></button>
+ <button class="dial-next"><svg aria-hidden="true" viewBox="0 0 26 20"><path d="M23 2h2v16h-2zM1 2l11 8-11 8zm11 0 11 8-11 8z"/></svg></button>
+ <button class="dial-return"><svg aria-hidden="true" viewBox="0 0 30 18"><path fill="none" stroke="currentColor" stroke-width="2.7" d="M15 9C10 0 2 1 2 9s8 9 13 0S28 1 28 9s-8 9-13 0Z"/></svg></button>
+ </div><div class="dial-hint"></div>`
+nav.after(pad)
+const dial=pad.querySelector('.dial')
+let turn=null
+function placeDial(){
+ turn=null
+ dial.classList.remove('turning')
+ if(pocket.matches){
+  dial.append(toggle)
+  dial.style.setProperty('--played',t/len.work*100+'%')
+ }
+ else $('.rail').prepend(toggle)
+}
+placeDial()
+pocket.addEventListener('change',placeDial)
+function labelDial(){
+ const hint=L('Turn to scrub','Tournez pour avancer ou reculer','घुमाकर दृश्य बदलें')
+ dial.ariaLabel=hint
+ $('.dial-hint').textContent=hint
+ $('.dial-replay').textContent=L('Replay','Rejouer','फिर से')
+ $('.dial-prev').ariaLabel=L('Previous chapter','Chapitre précédent','पिछला अध्याय')
+ $('.dial-next').ariaLabel=L('Next chapter','Chapitre suivant','अगला अध्याय')
+ $('.dial-return').ariaLabel=L('Return to the eyes','Retour au regard','आँखों पर लौटें')
+}
+function dialTime(value){
+ halt()
+ t=clamp(value/len.work)*len.work
+ if(scrub)resumeScroll()
+ refresh()
+}
+function stepDial(delta){
+ const current=Array.from(nav.children).findIndex(b=>b.hasAttribute('aria-current'))
+ dialTime(marks[[0,3,6,8][(current+delta+4)%4]])
+}
+$('.dial-prev').onclick=()=>stepDial(-1)
+$('.dial-next').onclick=()=>stepDial(1)
+$('.dial-return').onclick=()=>dialTime(marks[8])
+$('.dial-replay').onclick=()=>{dialTime(0);if(scrub)upward=true;startClock()}
+
+// Track the shortest angle across the seam. A full revolution spans the film.
+dial.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||toggle.contains(e.target))return
+ const r=dial.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2
+ turn={id:e.pointerId,x,y,r:r.width/2,angle:Math.atan2(e.clientY-y,e.clientX-x),travel:0,dragging:false}
+}
+dial.onpointermove=e=>{
+ if(!turn||turn.id!==e.pointerId)return
+ const x=e.clientX-turn.x,y=e.clientY-turn.y
+ if(Math.hypot(x,y)<turn.r*.37){turn.angle=null;return}
+ const angle=Math.atan2(y,x)
+ const change=turn.angle===null?0:angle-turn.angle
+ turn.angle=angle
+ turn.travel+=Math.atan2(Math.sin(change),Math.cos(change))
+ if(!turn.dragging){
+  if(Math.abs(turn.travel)*turn.r<7)return
+  turn.dragging=true
+  dial.setPointerCapture(e.pointerId)
+  dial.classList.add('turning')
+ }
+ dialTime(t+turn.travel/TAU*len.work)
+ turn.travel=0
+}
+function endDial(e){
+ if(turn?.id!==e.pointerId)return
+ turn=null
+ dial.classList.remove('turning')
+}
+dial.onpointerup=dial.onpointercancel=endDial
+dial.onlostpointercapture=e=>{if(e.target===dial)endDial(e)}
 
 // These canvases have their own clock so the reel can be paused or scrubbed independently.
 function mountMotion(){
