@@ -1,0 +1,4 @@
+/* Leave space for the Work link above the mobile menu breakpoint. */
+@media (min-width: 721px) and (max-width: 825px) {
+  .site-menu .site-menu-link { padding-inline: 0.36rem; }
+}
