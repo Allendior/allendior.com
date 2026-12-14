@@ -1,7 +1,7 @@
 const labels={
- en:['Work','Projects','Writing','About','Now','Gallery','Privacy','RSS','Back to top'],
- fr:['Parcours','Projets','Carnet','À propos','En ce moment','Galerie','Confidentialité','RSS','Haut de page'],
- hi:['काम','प्रोजेक्ट','लेख','मेरे बारे में','आजकल','तस्वीरें','गोपनीयता','RSS','ऊपर जाएँ']
+ en:['Work','Projects','Writing','About','Now','Gallery','Privacy','Back to top'],
+ fr:['Parcours','Projets','Carnet','À propos','En ce moment','Galerie','Confidentialité','Haut de page'],
+ hi:['काम','प्रोजेक्ट','लेख','मेरे बारे में','आजकल','तस्वीरें','गोपनीयता','ऊपर जाएँ']
 }
 const flags=document.querySelectorAll('[data-lang]')
 const links=document.querySelectorAll('header nav a,.more-links a')
@@ -19,7 +19,7 @@ function choose(code){
   }
  })
  const up=document.querySelector('#up')
- up.textContent=names[8]+' ↑'
+ up.textContent=names[7]+' ↑'
  up.onclick=()=>scrollTo(0,0)
 }
 let initial=document.documentElement.lang

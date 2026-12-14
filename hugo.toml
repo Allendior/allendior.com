@@ -2,6 +2,7 @@ baseURL = "https://allendior.com/"
 locale = "en-us"
 title = "Allen Dior"
 theme = "PaperMod"
+disableKinds = ["rss"]
 defaultContentLanguage = "en"
 defaultContentLanguageInSubdir = false
 
@@ -38,7 +39,6 @@ buildExpired = false
   ShowBreadCrumbs = false
   ShowCodeCopyButtons = true
   ShowWordCount = false
-  ShowRssButtonInSectionTermList = true
   UseHugoToc = true
   disableSpecial1stPost = false
   disableScrollToTop = false
@@ -62,10 +62,6 @@ buildExpired = false
   [[params.socialIcons]]
     name = "linkedin"
     url = "https://www.linkedin.com/in/allen-dior-724679274"
-
-  [[params.socialIcons]]
-    name = "rss"
-    url = "/index.xml"
 
   [params.schema]
     publisherType = "Person"
@@ -112,4 +108,4 @@ buildExpired = false
     weight = 90
 
 [outputs]
-  home = ["HTML", "RSS", "JSON"]
+  home = ["HTML", "JSON"]

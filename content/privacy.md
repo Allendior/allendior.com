@@ -13,12 +13,9 @@ These tools are built and operated by **Allen Dior** (legal name Allen Ghanghas)
 
 ## Email updates on this website
 
-If you use the **Get updates by email** form on allendior.com, your email address is sent over HTTPS to a private form endpoint on `dhanana.in` so Allen can be notified of the signup. Production currently uses a temporary bridge through the existing Resend-backed form path while a dedicated subscribe route waits on a Vercel redeploy. This is **notify-only** (not a full mailing list with automatic broadcasts yet); submissions are labeled as allendior.com updates and are not Memory Wall posts.
+When you sign up for email updates, Google Forms records the email address you enter and the time you submitted it. I get a notification, and only I can view the response list. I use your address to confirm your request and send occasional updates about my writing and projects.
 
-- Used only to send occasional writing/project updates you asked for, or to migrate you onto a proper list later
-- Not sold, not used for ads
-- You can ask removal anytime: **allendior.ca@gmail.com**
-- RSS remains available without giving an email: `/index.xml`
+I don’t sell your address or use it for ads. To unsubscribe or ask me to remove your address, email [allendior.ca@gmail.com](mailto:allendior.ca@gmail.com).
 
 ## What data is accessed
 

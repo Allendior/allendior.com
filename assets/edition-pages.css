@@ -29,8 +29,10 @@
 .email-updates{border-top:1px solid #15182045;margin-top:48px}
 .sr-only{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .email-updates-form{display:flex;gap:12px;margin:18px 0}
-.email-updates-input{height:48px;min-width:0;border:1px solid #15182055;border-radius:9px;padding:0 12px;font:inherit;cursor:text}
-.email-updates-btn{background:var(--blue);color:white!important;padding:0 18px;border-radius:9px}
+.email-updates-input{flex:1;width:auto;height:48px;min-width:0;border:1px solid #15182055;border-radius:9px;padding:0 12px;font:inherit;cursor:text}
+.email-updates-btn{flex:none;white-space:nowrap;background:var(--blue);color:white!important;padding:0 18px;border-radius:9px}
+.email-updates-note{font-size:15px;color:#414552}
+@media(max-width:365px){.email-updates-form{display:grid;grid-template-columns:minmax(0,1fr)}.email-updates-btn{min-height:46px}}
 .gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.5vw,24px)}
 .gallery-item{margin:0;cursor:zoom-in}
 .gallery-item img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}

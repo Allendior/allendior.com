@@ -1768,7 +1768,7 @@ function renderSection(){
  $('nav').ariaLabel=L('Sections','Rubriques','अनुभाग')
  $('.logo').ariaLabel=L('Allen Dior home','Accueil Allen Dior','Allen Dior मुख्य पृष्ठ')
  $('#up').textContent=L('Back to top','Haut de page','ऊपर जाएँ')+' ↑'
- $$('.more-links a').forEach((a,i)=>a.textContent=[L('Now','En ce moment','आजकल'),L('Gallery','Galerie','तस्वीरें'),L('Privacy','Confidentialité','गोपनीयता'),'RSS'][i])
+ $$('.more-links a').forEach((a,i)=>a.textContent=[L('Now','En ce moment','आजकल'),L('Gallery','Galerie','तस्वीरें'),L('Privacy','Confidentialité','गोपनीयता')][i])
  rail.ariaLabel=L('Scene time','Position de lecture','दृश्य का समय')
  nav.ariaLabel=L('Jump to scene','Choisir une scène','दृश्य चुनें')
  $('#scrollMode').textContent=L('Scroll mode','Défilement','स्क्रॉल मोड')

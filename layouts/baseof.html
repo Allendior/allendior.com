@@ -8,7 +8,7 @@
 {{ if ne .Kind "404" }}<link rel="canonical" href="{{ .Permalink }}">{{ end }}
 <meta name="author" content="Allen Dior">
 <meta name="description" content="{{ or .Description (.Summary | plainify | truncate 155) site.Params.description }}">
-<link rel="alternate" type="application/rss+xml" title="Allen Dior" href="/index.xml">
+
 <link rel="stylesheet" href="/work/work.css?v={{ md5 (readFile "static/work/work.css") }}">
 {{ $style := resources.Get "edition-pages.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $style.RelPermalink }}">
