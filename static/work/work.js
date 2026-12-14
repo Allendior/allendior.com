@@ -1661,13 +1661,44 @@ function paintBtn(){
   mode.setAttribute('aria-pressed',scrub&&!running)
  }
 }
-function halt(){running=false;autoReturn=false;cancelAnimationFrame(raf);paintBtn()}
+const soundtrackURL=document.currentScript.src
+ ?new URL('assets/through-the-eye.m4a',document.currentScript.src).href
+ :''
+let musicContext,musicBuffer,soundtrack,musicOrigin
+function stopSoundtrack(){
+ soundtrack?.stop()
+ soundtrack=null
+}
+async function playSoundtrack(){
+ try{
+  musicContext??=new (window.AudioContext||window.webkitAudioContext)()
+  if(musicContext.state!=='running')await musicContext.resume()
+  // Decode once so every chapter can start cleanly, even without HTTP range requests.
+  musicBuffer??=fetch(soundtrackURL).then(r=>r.arrayBuffer()).then(bytes=>musicContext.decodeAudioData(bytes))
+  const buffer=await musicBuffer
+  if(!running||soundtrack||document.hidden||(pocket.matches&&!feedbackOn))return
+  soundtrack=musicContext.createBufferSource()
+  soundtrack.buffer=buffer
+  soundtrack.loop=true
+  soundtrack.loopEnd=len.work
+  soundtrack.connect(musicContext.destination)
+  const offset=((performance.now()-origin)/1000)%len.work
+  musicOrigin=musicContext.currentTime-offset
+  soundtrack.start(0,offset)
+ }catch{musicBuffer=null;stopSoundtrack()} // Keep the film usable without audio.
+}
+function halt(){stopSoundtrack();running=false;autoReturn=false;cancelAnimationFrame(raf);paintBtn()}
 function tick(time){
  if(!running)return
  t=Math.max(0,(time-origin)/1000)
  if(page==='work'&&t>=len.work){origin+=Math.floor(t/len.work)*len.work*1000;t%=len.work}
  else if(t>=len[page]){
    t=len[page];halt()
+ }
+ // Recover if the audio device was interrupted while the canvas kept running.
+ if(soundtrack&&musicContext.state==='running'){
+  const drift=Math.abs((musicContext.currentTime-musicOrigin)%len.work-t)
+  if(Math.min(drift,len.work-drift)>.15){stopSoundtrack();playSoundtrack()}
  }
  refresh();if(running)raf=requestAnimationFrame(tick)
 }
@@ -1691,9 +1722,10 @@ function run(){
  if(scrub)scrolling(false)
  startClock()
 }
-function startClock(){
+function startClock(userPlay=true){
  if(t>=len[page]-.01)t=0
  cancelAnimationFrame(raf);running=true;origin=performance.now()-t*1000;paintBtn();raf=requestAnimationFrame(tick)
+ if((userPlay||musicContext)&&(!pocket.matches||feedbackOn))playSoundtrack()
 }
 toggle[playSwitch?'onchange':'onclick']=()=>running?halt():run()
 function seekTo(v){
@@ -1738,7 +1770,7 @@ window.addEventListener('scroll',()=>{
     scrolling(false,Math.max(0,film.offsetTop-top))
     autoReturn=true
    }else upward=true
-   startClock()
+   startClock(false)
   }
   return
  }
@@ -1944,6 +1976,8 @@ feedbackButton[nativeSwitch?'onchange':'onclick']=()=>{
  feedbackOn=nativeSwitch?feedbackButton.checked:!feedbackOn
  if(!nativeSwitch)feedbackButton.setAttribute('aria-pressed',feedbackOn)
  try{localStorage.setItem('ag_wheel_feedback',feedbackOn?'on':'off')}catch{}
+ if(!feedbackOn)stopSoundtrack()
+ else if(running)playSoundtrack()
  syncSwitches()
  if(feedbackOn)wheelClick(prepareClick())
 }
