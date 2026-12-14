@@ -276,11 +276,7 @@ html:lang(hi) #timer{font:11px Mono!important}
  body>header{min-height:var(--mast)}
 }
 .archive-link{display:table!important;margin:44px auto 0!important;padding:10px 0;border-bottom:1px solid currentColor}
-.more-links{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:center;font-size:14px}
 footer{gap:18px;flex-wrap:wrap}
-@media(max-width:720px){
- .more-links{order:3;flex-basis:100%;justify-content:space-between;gap:10px;font-size:13px}
-}
 /* Prints are positioned relative to their own width, so the fan scales as a unit. */
 .prints{--card:min(30vw,405px,51svh);--step:50%;--edge:93%;isolation:isolate}
 .prints svg{width:21px;height:21px;flex:none}

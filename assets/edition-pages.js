@@ -1,10 +1,10 @@
 const labels={
- en:['Work','Projects','Writing','About','Now','Gallery','Privacy','Back to top'],
- fr:['Parcours','Projets','Carnet','À propos','En ce moment','Galerie','Confidentialité','Haut de page'],
- hi:['काम','प्रोजेक्ट','लेख','मेरे बारे में','आजकल','तस्वीरें','गोपनीयता','ऊपर जाएँ']
+ en:['Work','Projects','Writing','About','Back to top'],
+ fr:['Parcours','Projets','Carnet','À propos','Haut de page'],
+ hi:['काम','प्रोजेक्ट','लेख','मेरे बारे में','ऊपर जाएँ']
 }
 const flags=document.querySelectorAll('[data-lang]')
-const links=document.querySelectorAll('header nav a,.more-links a')
+const links=document.querySelectorAll('header nav a')
 function choose(code){
  if(!Object.hasOwn(labels,code))code='en'
  const names=labels[code]
@@ -13,13 +13,11 @@ function choose(code){
  flags.forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===code))
  links.forEach((a,i)=>{
   a.textContent=names[i]
-  if(i<4){
-   if(a.hash==='#'+document.body.dataset.section)a.setAttribute('aria-current','page')
-   a.href='/?lang='+code+a.hash
-  }
+  if(a.hash==='#'+document.body.dataset.section)a.setAttribute('aria-current','page')
+  a.href='/?lang='+code+a.hash
  })
  const up=document.querySelector('#up')
- up.textContent=names[7]+' ↑'
+ up.textContent=names[4]+' ↑'
  up.onclick=()=>scrollTo(0,0)
 }
 let initial=document.documentElement.lang
