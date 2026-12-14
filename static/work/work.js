@@ -143,8 +143,7 @@ function portrait(){
  <p class="languages">${L('I speak English, Hindi and Haryanvi, and some French.','Je parle anglais, hindi, haryanvi et un peu français.','मैं अंग्रेज़ी, हिन्दी, हरियाणवी और थोड़ी फ़्रेंच बोलता हूँ।')}</p>
  <a href="https://github.com/Allendior">GitHub ↗</a></div><img src="${galleryFiles.avatar}" alt="Allen Dior"></div>
  <img class="lake" src="${galleryFiles['about-cover-2026-05-12']}" alt="${L('Allen with his e-bike by the lake','Allen et son vélo électrique au bord du lac','झील के पास ई-बाइक के साथ एलन')}">
- <div class="album-title"><h2>${L('My photographs','Mes photos','मेरी तस्वीरें')}</h2><small>18</small></div>
- <div class="album">${album().map(([file,label],i)=>`<button data-photo="${i}"><img loading="lazy" src="${galleryFiles[file]}" alt=""><span>${label}</span></button>`).join('')}</div>`
+ ${photoDeck()}`
 }
 function mushrooms(){
  const field=[0,1,2,3,4].map(i=>{
@@ -177,6 +176,152 @@ function content(){
  <h1>${title}<span>${lang==='hi'?'।':'.'}</span></h1>
  ${work||projects?grid(work):essays()}
  ${work?'':mushrooms()}`
+}
+
+function photoDeck(){
+ const icon=d=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`
+ return `<section class="prints" aria-labelledby="album-heading">
+ <div class="album-title"><h2 id="album-heading">${L('My photographs','Mes photos','मेरी तस्वीरें')}</h2>
+ <button class="mix">${icon('M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3.5-1 5-3.3M14 9c1.5-2 3-3 5-3h2m-3-3 3 3-3 3')}${L('Shuffle','Mélanger','फेंटें')}</button></div>
+ <div class="album">${album().map(([file,label],i)=>`<button class="photo" data-photo="${i}" tabindex="-1" aria-hidden="true"><img loading="lazy" draggable="false" src="${galleryFiles[file]}" alt="${label}"><span>${label}</span></button>`).join('')}</div>
+ <div class="deck-nav">
+ <button class="back" aria-label="${L('Previous photo','Photo précédente','पिछली तस्वीर')}">${icon('M20 12H4m7-7-7 7 7 7')}</button>
+ <div class="count" aria-live="polite" aria-atomic="true"></div>
+ <button class="forward" aria-label="${L('Next photo','Photo suivante','अगली तस्वीर')}">${icon('M4 12h16m-7-7 7 7-7 7')}</button>
+ </div></section>`
+}
+
+function mountAlbum(){
+ const group=$('.prints'),deck=$('.album'),cards=$$('.photo'),size=cards.length
+ const wrap=n=>(n+size)%size
+ const front=()=>cards[photoOrder[photoIndex]]
+ const digits=n=>String(n).padStart(2,'0')
+ let gesture=null,swiped=false
+ function layout(){
+  const previouslyFocused=deck.contains(document.activeElement)
+  photoOrder.forEach((id,n)=>{
+   const el=cards[id],offset=wrap(n-photoIndex+size/2)-size/2
+   el.dataset.place=abs(offset)<=2?offset:'out'
+   el.tabIndex=offset===0?0:-1
+   el.setAttribute('aria-hidden',offset!==0)
+   if(offset===0)el.ariaLabel=L('Enlarge','Agrandir','बड़ा करें')+' · '+el.querySelector('img').alt
+  })
+  if(previouslyFocused)front().focus({preventScroll:true})
+  const count=$('.count')
+  count.textContent=digits(photoIndex+1)+' / '+digits(size)
+  count.ariaLabel=count.textContent+' · '+front().querySelector('img').alt
+ }
+ function cancelMotion(){
+  for(const card of cards)for(const a of card.getAnimations())a.cancel()
+ }
+ function turn(step){
+  const el=front(),start=getComputedStyle(el).transform
+  const tilt=Math.sign(step),w=el.offsetWidth
+  cancelMotion()
+  el.style.removeProperty('transform')
+  photoIndex=wrap(photoIndex+step)
+  layout()
+  if(reduce.matches)return
+  // Lift the top print, clear the new face, then slip it under the edge.
+  el.animate([
+   {transform:start,zIndex:9,easing:'cubic-bezier(.21,.7,.3,1)'},
+   {transform:`translate3d(${-tilt*w*.96}px,-9%,0) rotate(${-tilt*17}deg) scale(1.015)`,zIndex:9,offset:.44},
+   {transform:`translate3d(${-tilt*w*.96}px,-9%,0) rotate(${-tilt*17}deg) scale(1.015)`,zIndex:3,offset:.45,easing:'cubic-bezier(.22,.8,.28,1)'},
+   {zIndex:3}
+  ],{duration:550})
+ }
+ function shuffle(){
+  const before=front()
+  cancelMotion()
+  for(let i=size-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1))
+   ;[photoOrder[i],photoOrder[j]]=[photoOrder[j],photoOrder[i]]
+  }
+  photoIndex=0
+  if(front()===before)[photoOrder[0],photoOrder[1]]=[photoOrder[1],photoOrder[0]]
+  layout()
+  deal(true)
+ }
+ function deal(mix){
+  if(reduce.matches)return
+  deck.classList.add('dealing')
+  for(const el of cards){
+   const offset=Number(el.dataset.place)
+   if(!Number.isFinite(offset))continue
+   const side=offset<0?-1:1
+   el.animate([
+    {transform:`translateX(${mix?side*45:0}%) rotate(${side*13}deg) scale(.82)`,opacity:0},
+    {transform:`translateY(3%) rotate(${-side*4}deg) scale(.91)`,opacity:1,offset:.34},
+    {opacity:1}
+   ],{duration:710,delay:abs(offset)*48,fill:'backwards',easing:'cubic-bezier(.22,.72,.26,1)'})
+  }
+  deck.classList.remove('dealing')
+ }
+ function finish(e,cancel=false){
+  if(!gesture||e.pointerId!==gesture.id)return
+  const {start,dx,el,since}=gesture
+  gesture=null
+  deck.classList.remove('dragging')
+  if(!swiped)return
+  const elapsed=performance.now()-since
+  if(!cancel&&(abs(dx)>el.offsetWidth*.15||abs(dx)>22&&abs(dx)/elapsed>.42)){
+   turn(dx<0?1:-1)
+  }else{
+   const transform=getComputedStyle(el).transform
+   el.style.removeProperty('transform')
+   if(!reduce.matches)el.animate([{transform},{transform:start}],{duration:250,easing:'ease-out'})
+  }
+ }
+ deck.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0||!e.target.closest('.photo'))return
+  swiped=false
+  const el=front()
+  gesture={id:e.pointerId,el,x:e.clientX,y:e.clientY,dx:0,since:performance.now(),start:getComputedStyle(el).transform}
+ }
+ deck.onpointermove=e=>{
+  if(!gesture||gesture.id!==e.pointerId)return
+  const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y
+  if(!swiped){
+   if(abs(dx)<7||abs(dx)<abs(dy))return
+   swiped=true
+   cancelMotion()
+   deck.setPointerCapture(e.pointerId)
+   deck.classList.add('dragging')
+  }
+  const el=gesture.el
+  gesture.dx=dx
+  if(!reduce.matches){
+   const x=Math.max(-1,Math.min(1,dx/el.offsetWidth))
+   el.style.transform=`translate3d(${x*88}%,${Math.max(-18,Math.min(18,dy*.18))-abs(x)*18}px,0) rotate(${x*14}deg) scale(1.035)`
+  }
+ }
+ deck.onpointerup=e=>finish(e)
+ deck.onpointercancel=e=>finish(e,true)
+ deck.onlostpointercapture=e=>{if(e.target===deck)finish(e,true)}
+ deck.onclick=e=>{
+  const el=e.target.closest('.photo')
+  if(!el||swiped&&e.detail)return
+  const pos=Number(el.dataset.place)
+  if(pos===0)viewPhoto(photoIndex)
+  else if(Number.isFinite(pos))turn(pos)
+ }
+ group.querySelector('.back').onclick=()=>turn(-1)
+ group.querySelector('.forward').onclick=()=>turn(1)
+ group.querySelector('.mix').onclick=shuffle
+ group.onkeydown=e=>{
+  if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return
+  e.preventDefault()
+  turn(e.key==='ArrowRight'?1:-1)
+ }
+ modal.onclose=()=>{layout();front().focus({preventScroll:true})}
+ layout()
+ const observer=new IntersectionObserver(entries=>{
+  if(!entries.some(entry=>entry.isIntersecting))return
+  observer.disconnect()
+  if(!gesture)deal(false)
+ },{threshold:.16})
+ observer.observe(deck)
+ return ()=>{observer.disconnect();modal.onclose=null;cancelMotion()}
 }
 
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s))
@@ -1494,7 +1639,7 @@ function tick(time){
 function scrolling(on){
  if(on)halt()
  scrub=on;film.classList.toggle('scrub',on);paintBtn()
- if(on)scrollTo(0,film.offsetTop-parseFloat(getComputedStyle($('.wrap')).top)+(film.offsetHeight-$('.wrap').offsetHeight)*t/len[page])
+ if(on&&t>0)scrollTo(0,film.offsetTop-parseFloat(getComputedStyle($('.wrap')).top)+(film.offsetHeight-$('.wrap').offsetHeight)*t/len[page])
  else scrollTo(0,0)
 }
 function run(){
@@ -1514,7 +1659,7 @@ $('#scrollMode').onclick=()=>scrolling(!scrub)
 window.addEventListener('scroll',()=>{
  if(scrub){
   const el=$('.wrap')
-  t=clamp((scrollY-film.offsetTop+parseFloat(getComputedStyle(el).top))/(film.offsetHeight-el.offsetHeight))*len[page]
+  t=scrollY===0?0:clamp((scrollY-film.offsetTop+parseFloat(getComputedStyle(el).top))/(film.offsetHeight-el.offsetHeight))*len[page]
   refresh()
  }else if(display.getBoundingClientRect().bottom<0&&running)halt()
 },{passive:true})
@@ -1531,10 +1676,11 @@ display.addEventListener('pointerleave',()=>aim(0,0))
 display.addEventListener('click',()=>{if(!modal.open){running?halt():run()}})
 
 let dispose=()=>{},photoIndex=0
+const photoOrder=album().map((_,i)=>i)
 function viewPhoto(index){
  const list=album()
  photoIndex=(index+list.length)%list.length
- const [file,title]=list[photoIndex]
+ const [file,title]=list[photoOrder[photoIndex]]
  $('#viewer img').src=galleryFiles[file]
  $('#photo-caption').textContent=(photoIndex+1)+' / '+list.length+' · '+title
  if(!modal.open)modal.showModal()
@@ -1582,8 +1728,7 @@ function renderSection(){
  const section=document.createElement('section')
  section.id=page;section.className='page';section.innerHTML=content()
  $('.bodycopy').replaceChildren(section)
- $$('[data-photo]').forEach(b=>b.onclick=()=>viewPhoto(+b.dataset.photo))
- dispose=page==='about'?()=>{}:mountMotion()
+ dispose=page==='about'?mountAlbum():mountMotion()
  paintBtn();refresh()
 }
 function route(){
@@ -1594,7 +1739,7 @@ function route(){
  t=reduce.matches&&page==='work'?13.36:0
  renderSection()
  if(id==='story'||id==='echo')$('#'+id).scrollIntoView()
- if(page==='work'&&!reduce.matches)run()
+ if(page==='work'&&!reduce.matches)scrolling(true)
 }
 $$('[data-lang]').forEach(b=>b.onclick=()=>{
  if(!live||lang===b.dataset.lang)return
