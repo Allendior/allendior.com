@@ -1,0 +1,44 @@
+/* ════════════════════════════════
+   3D HOMEPAGE HOST
+   The React app (hero3d/) mounts into #hero3d on the homepage.
+   It needs the full viewport width; its scene/overlays are position:fixed
+   (z 0–110), the site header sits above them (z 200), and everything after
+   the app gets a solid background so it covers the fixed 3D layers.
+   ════════════════════════════════ */
+
+main.main:has(> #hero3d) {
+  max-width: none;
+  padding: 0;
+  margin: 0;
+}
+
+html:has(#hero3d) { overscroll-behavior: none; }
+
+.hero3d-host { position: relative; }
+
+.home-outro,
+body:has(#hero3d) .footer,
+body:has(#hero3d) footer {
+  position: relative;
+  z-index: 150;
+  background: var(--bg);
+}
+
+.home-outro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 4.5rem 1.25rem 2.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.hero3d-credit {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.hero3d-credit a { color: var(--text-muted) !important; text-decoration: underline; text-underline-offset: 2px; }
+.hero3d-credit a:hover { color: var(--accent) !important; }

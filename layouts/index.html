@@ -1,9 +1,21 @@
 {{- define "main" }}
+{{- /* 3D homepage: the React app in hero3d/ mounts into #hero3d and replaces
+       the fallback hero inside it (kept for crawlers and no-JS visitors). */}}
+{{- /* cache-bust with a hash of the built files so updates show up immediately */}}
+{{- $v := "dev" }}
+{{- if and (fileExists "static/hero3d/hero3d.js") (fileExists "static/hero3d/hero3d.css") }}
+  {{- $v = printf "%s%s" (readFile "static/hero3d/hero3d.js") (readFile "static/hero3d/hero3d.css") | md5 | truncate 10 "" }}
+{{- end }}
+<link rel="stylesheet" href="{{ "hero3d/hero3d.css" | absURL }}?v={{ $v }}">
+<div id="hero3d" class="hero3d-host">
 <div class="home-hero">
+  <div class="hero-aura" aria-hidden="true"><span class="orb-indigo"></span><span class="orb-gold"></span></div>
   <h1 class="hero-name">
-    <span class="name-allen">Allen</span>
+    <span class="name-allen"><span class="sr-only">Allen</span><span aria-hidden="true">
+      {{- range $i, $c := split "Allen" "" -}}<span class="ch" style="--i:{{ $i }}">{{ $c }}</span>{{- end -}}
+    </span></span>
     <span class="name-last-wrapper" aria-label="Ghanghas / Dior">
-      <span class="name-last name-ghanghas" aria-hidden="false">Ghanghas</span>
+      <span class="name-last name-ghanghas name-visible" aria-hidden="false">Ghanghas</span>
       <span class="name-last name-dior"     aria-hidden="true">Dior</span>
     </span>
   </h1>
@@ -41,33 +53,71 @@
     {{- end }}
   </div>
 
+</div>
+</div>
+
+<section class="home-outro">
   <a class="hero-rss" href="{{ "/index.xml" | absLangURL }}" data-i18n="rss">Subscribe via RSS</a>
   {{ partial "email_updates.html" . }}
-</div>
+  <p class="hero3d-credit">
+    3D scene adapted from <a href="https://github.com/dayinji/sen-3d-resume" rel="noopener" target="_blank">sen-3d-resume</a>
+    by Sen Zheng (MIT).
+  </p>
+</section>
+
+<script type="module" src="{{ "hero3d/hero3d.js" | absURL }}?v={{ $v }}"></script>
 
 <script>
 (function () {
+  var heroName = document.querySelector('.hero-name');
   var ghanghas = document.querySelector('.name-ghanghas');
   var dior     = document.querySelector('.name-dior');
+  if (!heroName || !ghanghas || !dior) return;
   var showDior = false;
 
+  /* Outgoing word exits up (fast, accelerating); incoming rises from
+     below (slower, decelerating) with a gold sheen; the divider pulses. */
   function swap() {
-    if (showDior) {
-      dior.classList.remove('name-visible');
-      ghanghas.classList.add('name-visible');
-      ghanghas.setAttribute('aria-hidden', 'false');
-      dior.setAttribute('aria-hidden', 'true');
-    } else {
-      ghanghas.classList.remove('name-visible');
-      dior.classList.add('name-visible');
-      dior.setAttribute('aria-hidden', 'false');
-      ghanghas.setAttribute('aria-hidden', 'true');
-    }
+    var out = showDior ? dior : ghanghas;
+    var inc = showDior ? ghanghas : dior;
+
+    out.classList.remove('name-visible', 'is-sheen');
+    out.classList.add('name-leaving');
+    out.setAttribute('aria-hidden', 'true');
+    setTimeout(function () { out.classList.remove('name-leaving'); }, 500);
+
+    inc.classList.add('name-visible', 'is-sheen');
+    inc.setAttribute('aria-hidden', 'false');
+
+    heroName.classList.remove('is-swapping');
+    void heroName.offsetWidth;            /* restart the pulse animation */
+    heroName.classList.add('is-swapping');
+
     showDior = !showDior;
   }
 
-  ghanghas.classList.add('name-visible');
-  setInterval(swap, 3000);
+  var timer = setInterval(function () {
+    if (!document.body.contains(heroName)) return clearInterval(timer);
+    swap();
+  }, 3200);
+
+  /* Ambient aura drifts against the cursor (counter-motion, ~2% of travel) */
+  var aura = document.querySelector('.hero-aura');
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (aura && fine && !calm) {
+    var raf = 0;
+    window.addEventListener('pointermove', function (e) {
+      if (raf) return;
+      raf = requestAnimationFrame(function () {
+        raf = 0;
+        var x = (e.clientX / window.innerWidth  - 0.5) * -40;
+        var y = (e.clientY / window.innerHeight - 0.5) * -28;
+        aura.style.setProperty('--px', x.toFixed(1) + 'px');
+        aura.style.setProperty('--py', y.toFixed(1) + 'px');
+      });
+    }, { passive: true });
+  }
 })();
 </script>
 {{- end }}

@@ -41,6 +41,19 @@ jobs:
       - name: Fetch GitHub repositories
         run: python3 scripts/fetch_repos.py
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: hero3d/package-lock.json
+
+      - name: Build 3D homepage (hero3d → static/hero3d)
+        working-directory: hero3d
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v5
