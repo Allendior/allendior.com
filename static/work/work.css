@@ -103,6 +103,7 @@ header,footer{min-height:82px}
 #stage{border-radius:18px;box-shadow:0 0 0 1px #16162212,0 13px 32px -22px #18152440}
 .rail{margin-top:5px}
 #reelNav{border-bottom:0;gap:6px clamp(11px,1.75vw,28px)}
+#reelNav button.loop{font:600 clamp(22px,2vw,30px)/1 Arial,sans-serif;min-width:24px;text-align:center}
 .stoplist button{font-weight:680;position:relative}
 .stoplist button[aria-current]::before{content:"";display:inline-block;position:absolute;left:-9px;top:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:currentColor}
 .bodycopy:has(#work:not([hidden])){max-width:none;padding:0;margin-top:clamp(38px,4vw,64px)}
@@ -166,11 +167,9 @@ footer{margin:46px auto 0;font-size:14px}
  html{--width:92vw}
  header{min-height:0}
  #stage{border-radius:10px}
- #reelNav{display:flex;gap:8px 15px;justify-content:flex-start;padding:14px 4px}
- #reelNav:has(>button:nth-child(9)){display:grid;grid-template-columns:1fr max-content max-content;gap:6px 12px}
- #reelNav:has(>button:nth-child(9)) button{font-size:clamp(10px,3.15vw,13px)}
+ #reelNav{display:flex;flex-wrap:nowrap;gap:clamp(9px,3.6vw,20px);justify-content:center;padding:10px 0}
  #reelNav:empty{display:none}
- #reelNav button{font-size:12px;line-height:1.9}
+ #reelNav button{font-size:clamp(10px,3.1vw,13px);line-height:1.9}
  #reelNav button[aria-current]::before{left:-6px;width:3px;height:3px}
  #film .rail{margin:1px 0}
  #switch button{width:27px}
@@ -263,8 +262,6 @@ html:lang(hi) #timer{font:11px Mono!important}
  #timer{font-size:10px}
  #film .rail{gap:9px}
  #languages button{font-size:20px}
- #reelNav:has(>button:nth-child(9)) button{font-size:clamp(9px,2.96vw,13px)}
- #reelNav:has(>button:nth-child(9)){grid-template-columns:repeat(3,1fr);gap:8px 6px}
  .stoplist button{white-space:nowrap}
  #photo-caption{font-size:12px}
 }

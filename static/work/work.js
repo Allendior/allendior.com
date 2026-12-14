@@ -1,6 +1,6 @@
 const galleryFiles={"about-cover-2026-05-12":"photos/about-cover-2026-05-12.webp","avatar":"photos/avatar.webp","bald-eagle-branch":"photos/bald-eagle-branch.webp","clifton-rd-lake-view":"photos/clifton-rd-lake-view.webp","countryside-orchard-field":"photos/countryside-orchard-field.webp","curbside-neon-night":"photos/curbside-neon-night.webp","dramatic-sky-parkinson-rec":"photos/dramatic-sky-parkinson-rec.webp","golden-hour-lakeside":"photos/golden-hour-lakeside.webp","hands":"photos/hands.webp","hillside-view-over-water":"photos/hillside-view-over-water.webp","hongkong-construction-site":"photos/hongkong-construction-site.webp","humanoid-robot-road":"photos/humanoid-robot-road.webp","lake-hill-crescent-moon":"photos/lake-hill-crescent-moon.webp","lions-gate-bridge":"photos/lions-gate-bridge.webp","macbook-repair-desk":"photos/macbook-repair-desk.webp","mountain-lake-figure":"photos/mountain-lake-figure.webp","okanagan-college-graduation":"photos/okanagan-college-graduation.webp","retro-desk-corner":"photos/retro-desk-corner.webp","vinyl-best-of-mozart":"photos/vinyl-best-of-mozart.webp","vinyl-demis-roussos":"photos/vinyl-demis-roussos.webp","waterfront-cruise-ship":"photos/waterfront-cruise-ship.webp"};
 // Resolve gallery photos beside this script on both the homepage and /work/.
-for(const key of Object.keys(galleryFiles))galleryFiles[key]=new URL(galleryFiles[key],document.currentScript.src).href
+if(document.currentScript.src)for(const key of Object.keys(galleryFiles))galleryFiles[key]=new URL(galleryFiles[key],document.currentScript.src).href
 const allowed=['en','fr','hi']
 let lang=new URLSearchParams(location.search).get('lang')
 if(!allowed.includes(lang)&&document.documentElement.lang!=='en')lang=document.documentElement.lang
@@ -1469,12 +1469,13 @@ function refresh(){
  rail.max=len[page];rail.value=t;rail.style.setProperty('--pos',t/len[page]*100+'%')
  $('#timer').textContent=format(t)+' / '+format(len[page])
  const now=chapter(t)
- 
- Array.from(nav.children).forEach((el,i)=>{if(i===now)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current')})
+ // The Ford, scan and repair are part of the same BackRoadIntel sequence.
+ const active=now<2?0:now<6?1:now<8?2:3
+ Array.from(nav.children).forEach((el,i)=>{if(i===active)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current')})
  display.setAttribute('aria-label',lang!=='en'?chapters()[now]:speak(now))
 }
 function speak(now){
- return page==='work'&&t>=18.95&&t<21.47?'A forward camera, a surface map, sensor traces and two views of the pickup show the same simulated rough patch.':page==='work'&&t>5&&t<8.3?'The camera crosses a spiral of blue and violet light, then pulls out of the BlackBerry screen.':page==='work'&&t>=35.52&&t<45.55?'Allen shows two customers how to review Downloads and clear an unwanted installer. Available space increases from 2 GB to 20 GB.':page==='work'&&t>=45.55&&t<49?'The 20 GB free result pulls back onto a BlackBerry. Allen taps the key and sees his reflection before the camera returns to his eyes.':page==='work'&&(t<5.74||t>=49)?'Allen looks down as blue and pink echoes of his eyes give way to a lake in his pupil':(nav.children[now]?.textContent||'Allen Dior at sunset')
+ return page==='work'&&t>=18.95&&t<21.47?'A forward camera, a surface map, sensor traces and two views of the pickup show the same simulated rough patch.':page==='work'&&t>5&&t<8.3?'The camera crosses a spiral of blue and violet light, then pulls out of the BlackBerry screen.':page==='work'&&t>=35.52&&t<45.55?'Allen shows two customers how to review Downloads and clear an unwanted installer. Available space increases from 2 GB to 20 GB.':page==='work'&&t>=45.55&&t<49?'The 20 GB free result pulls back onto a BlackBerry. Allen taps the key and sees his reflection before the camera returns to his eyes.':page==='work'&&(t<5.74||t>=49)?'Allen looks down as blue and pink echoes of his eyes give way to a lake in his pupil':(chapters()[now]||'Allen Dior at sunset')
 }
 function paintBtn(){
  toggle.classList.toggle('running',running);toggle.title=running?L('Pause','Pause','रोकें'):L('Play','Lecture','चलाएँ');toggle.setAttribute('aria-label',toggle.title)
@@ -1565,10 +1566,19 @@ function renderSection(){
  $('#close').ariaLabel=L('Close','Fermer','बंद करें')
  film.hidden=page!=='work'
  nav.replaceChildren()
- if(!film.hidden)chapters().forEach((name,i)=>{
-  const button=document.createElement('button');button.textContent=name
-  button.onclick=()=>seekTo(marks[i]);nav.appendChild(button)
- })
+ if(!film.hidden){
+  const scenes=chapters()
+  for(const i of [0,3,6,8]){
+   const button=document.createElement('button')
+   button.textContent=i===8?'∞':scenes[i]
+   if(i===8){
+    button.className='loop'
+    button.ariaLabel=button.title=L('Return to the eyes','Retour au regard','आँखों पर लौटें')
+   }
+   button.onclick=()=>seekTo(marks[i])
+   nav.appendChild(button)
+  }
+ }
  const section=document.createElement('section')
  section.id=page;section.className='page';section.innerHTML=content()
  $('.bodycopy').replaceChildren(section)
