@@ -1612,7 +1612,7 @@ function refresh(){
  if(!live||page!=="work")return
  draw(display,page,t,style,project)
  rail.max=len[page];rail.value=t;rail.style.setProperty('--pos',t/len[page]*100+'%')
- if(pocket.matches)dial.style.setProperty('--played',t/len.work*100+'%')
+ if(pocket.matches)updateDial()
  $('#timer').textContent=format(t)+' / '+format(len[page])
  const now=chapter(t)
  // The Ford, scan and repair are part of the same BackRoadIntel sequence.
@@ -1823,34 +1823,99 @@ pad.innerHTML=`<div class="dial" role="group">
  <button class="dial-prev"><svg aria-hidden="true" viewBox="0 0 26 20"><path d="M1 2h2v16H1zM3 10 14 2v16zm11 0 11-8v16z"/></svg></button>
  <button class="dial-next"><svg aria-hidden="true" viewBox="0 0 26 20"><path d="M23 2h2v16h-2zM1 2l11 8-11 8zm11 0 11 8-11 8z"/></svg></button>
  <button class="dial-return"><svg aria-hidden="true" viewBox="0 0 30 18"><path fill="none" stroke="currentColor" stroke-width="2.7" d="M15 9C10 0 2 1 2 9s8 9 13 0S28 1 28 9s-8 9-13 0Z"/></svg></button>
- </div><div class="dial-hint"></div>`
+ </div><div class="dial-hint"></div>
+ <button class="dial-feedback"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/><path class="muted" d="m16 10 5 5m0-5-5 5"/></svg></button>`
 nav.after(pad)
 const dial=pad.querySelector('.dial')
+const feedbackButton=pad.querySelector('.dial-feedback')
+let feedbackOn=true,clickAudio,clickBuffer,lastClick=-Infinity
+try{feedbackOn=localStorage.getItem('ag_wheel_feedback')!=='off'}catch{}
+feedbackButton.setAttribute('aria-pressed',feedbackOn)
+function prepareClick(){
+ if(!feedbackOn)return
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext
+  if(!Audio)return
+  if(!clickAudio){
+   clickAudio=new Audio()
+   // A short, damped burst of noise for one mechanical detent.
+   const hz=clickAudio.sampleRate
+   clickBuffer=clickAudio.createBuffer(1,Math.ceil(hz*.016),hz)
+   const data=clickBuffer.getChannelData(0)
+   let sample=0
+   for(let i=0;i<data.length;i++){
+    sample=.64*sample+.36*(2*Math.random()-1)
+    data[i]=.32*sample*Math.exp(-i/(hz*.003))
+   }
+  }
+  if(clickAudio.state!=='running')return clickAudio.resume().catch(()=>{})
+ }catch{}
+}
+function wheelClick(unlocking){
+ const now=performance.now()
+ if(!feedbackOn||now-lastClick<65)return
+ if(!unlocking&&clickAudio?.state==='suspended'&&navigator.userActivation?.hasBeenActive===false)return
+ lastClick=now
+ try{navigator.vibrate?.(8)}catch{}
+ if(unlocking){
+  // Some phones unlock audio on touch release. Never queue a burst of old clicks.
+  unlocking.then(()=>{if(feedbackOn&&now===lastClick&&performance.now()-now<150)playClick()})
+ }else playClick()
+}
+function playClick(){
+ try{
+  if(clickAudio?.state!=='running'||!clickBuffer)return
+  const source=clickAudio.createBufferSource()
+  source.buffer=clickBuffer
+  source.connect(clickAudio.destination)
+  source.start()
+ }catch{}
+}
+feedbackButton.onclick=()=>{
+ feedbackOn=!feedbackOn
+ feedbackButton.setAttribute('aria-pressed',feedbackOn)
+ try{localStorage.setItem('ag_wheel_feedback',feedbackOn?'on':'off')}catch{}
+ if(feedbackOn)wheelClick(prepareClick())
+}
+dial.addEventListener('click',e=>{
+ if(e.target.closest('button'))wheelClick(prepareClick())
+})
 let turn=null
+function updateDial(){
+ dial.style.setProperty('--played',t/len.work*100+'%')
+ const done=t>=len.work&&!running
+ if(done!==dial.classList.contains('finished')){
+  dial.classList.toggle('finished',done)
+  labelDial()
+ }
+}
 function placeDial(){
  turn=null
  dial.classList.remove('turning')
  if(pocket.matches){
   dial.append(toggle)
-  dial.style.setProperty('--played',t/len.work*100+'%')
+  updateDial()
  }
  else $('.rail').prepend(toggle)
 }
 placeDial()
 pocket.addEventListener('change',placeDial)
 function labelDial(){
- const hint=L('Turn to scrub','Tournez pour avancer ou reculer','घुमाकर दृश्य बदलें')
+ const done=dial.classList.contains('finished')
+ const hint=done?L('Scroll down ↓','Faites défiler ↓','नीचे स्क्रॉल करें ↓'):L('Turn to scrub','Tournez pour avancer ou reculer','घुमाकर दृश्य बदलें')
+ feedbackButton.title=feedbackButton.ariaLabel=L('Wheel sound and vibration','Son et vibration de la molette','पहिए की आवाज़ और कंपन')
  dial.ariaLabel=hint
  $('.dial-hint').textContent=hint
  $('.dial-replay').textContent=L('Replay','Rejouer','फिर से')
  $('.dial-prev').ariaLabel=L('Previous chapter','Chapitre précédent','पिछला अध्याय')
  $('.dial-next').ariaLabel=L('Next chapter','Chapitre suivant','अगला अध्याय')
- $('.dial-return').ariaLabel=L('Return to the eyes','Retour au regard','आँखों पर लौटें')
+ $('.dial-return').ariaLabel=done?L('Continue to experience','Voir mon expérience','अनुभव देखें'):L('Return to the eyes','Retour au regard','आँखों पर लौटें')
 }
 function dialTime(value){
  halt()
  t=clamp(value/len.work)*len.work
- if(scrub)resumeScroll()
+ if(scrub&&!turn?.dragging)scrolling(true)
  refresh()
 }
 function stepDial(delta){
@@ -1859,17 +1924,22 @@ function stepDial(delta){
 }
 $('.dial-prev').onclick=()=>stepDial(-1)
 $('.dial-next').onclick=()=>stepDial(1)
-$('.dial-return').onclick=()=>dialTime(marks[8])
+$('.dial-return').onclick=()=>{
+ if(!dial.classList.contains('finished'))return dialTime(marks[8])
+ scrollBy({top:$('#work').getBoundingClientRect().top-$('header').offsetHeight-20,behavior:reduce.matches?'instant':'smooth'})
+}
 $('.dial-replay').onclick=()=>{dialTime(0);if(scrub)upward=true;startClock()}
 
 // Track the shortest angle across the seam. A full revolution spans the film.
 dial.onpointerdown=e=>{
  if(!e.isPrimary||e.button!==0||toggle.contains(e.target))return
+ if(dial.classList.contains('finished'))return
+ prepareClick()
  const r=dial.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2
  turn={id:e.pointerId,x,y,r:r.width/2,angle:Math.atan2(e.clientY-y,e.clientX-x),travel:0,dragging:false}
 }
 dial.onpointermove=e=>{
- if(!turn||turn.id!==e.pointerId)return
+ if(!turn||turn.id!==e.pointerId||turn.complete)return
  const x=e.clientX-turn.x,y=e.clientY-turn.y
  if(Math.hypot(x,y)<turn.r*.37){turn.angle=null;return}
  const angle=Math.atan2(y,x)
@@ -1882,11 +1952,20 @@ dial.onpointermove=e=>{
   dial.setPointerCapture(e.pointerId)
   dial.classList.add('turning')
  }
- dialTime(t+turn.travel/TAU*len.work)
+ const before=t
+ const next=t+turn.travel/TAU*len.work
+ dialTime(next>=len.work-.3&&next>t?len.work:next)
+ if(Math.floor(t/2)!==Math.floor(before/2))wheelClick()
  turn.travel=0
+ if(t===len.work)turn.complete=true
 }
 function endDial(e){
  if(turn?.id!==e.pointerId)return
+ if(turn.dragging){
+  // Match the pinned scroll position once, so the next swipe starts at this frame.
+  if(scrub)scrolling(true)
+  if(e.type==='pointerup')wheelClick(prepareClick())
+ }
  turn=null
  dial.classList.remove('turning')
 }

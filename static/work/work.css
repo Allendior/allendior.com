@@ -315,7 +315,7 @@ html:lang(hi) #timer{font:11px Mono!important}
  #film #scrollMode{min-height:40px}
  #film #meter{flex-basis:20%}
  .dial-pad{
-  height:var(--space);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;height:var(--space);display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:clamp(17px,3.6svh,36px);padding-bottom:1.2svh
  }
  .dial{
@@ -327,6 +327,12 @@ html:lang(hi) #timer{font:11px Mono!important}
  }
  .dial::before{content:"";position:absolute;inset:0;border-radius:50%;touch-action:none}
  .dial button:not(#toggle){touch-action:none}
+ .dial.finished::before,.dial.finished button:not(#toggle){touch-action:pan-y pinch-zoom}
+ .dial.finished .dial-return svg{display:none}
+ .dial.finished .dial-return::after{content:"↓";font:700 27px/1 Body;color:var(--blue)}
+ .dial-feedback{position:absolute;bottom:6px;right:0;width:44px;height:44px;display:grid;place-items:center;color:#62636b;border-radius:50%}
+ .dial-feedback svg{width:19px}
+ .dial-feedback[aria-pressed=true] .muted,.dial-feedback[aria-pressed=false] .waves{display:none}
  .dial-track{
   position:absolute;inset:-5px;border-radius:50%;pointer-events:none;
   background:conic-gradient(var(--blue) var(--played,0%),#24211e1c 0);
