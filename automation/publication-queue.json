@@ -42,13 +42,15 @@
     },
     {
       "id": "apex-private-health-log",
-      "status": "queued",
+      "status": "published",
       "path": "automation/queued/apex-private-health-log.md",
       "project": "Apex",
       "source_evidence": [
         "execution/apex-relay-setup.md",
         "execution/apex-apple-health-approved-scope.md"
-      ]
+      ],
+      "published_at": "2026-12-14T17:22:16-07:00",
+      "published_path": "content/writing/apex-private-health-log.md"
     },
     {
       "id": "almanac-private-archive",
